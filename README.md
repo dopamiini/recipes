@@ -65,8 +65,8 @@ These are the minimum requirements to be implemented for functionality as listed
   - Each recipe includes a list of required ingredients and preparation instructions. ✔️
   - Registered users can optionally also add a picture to a recipe (png file format).
 - The app has a user page that shows information about the user and their added recipes.
-  - It shows the number of recipes the user has added.
-  - It lists all the recipes the user has added.
+  - It shows the number of recipes the user has added. ✔️
+  - It lists all the recipes the user has added. ✔️
 - The user can assign one or more categories to a recipe. Categories are divided into the following types:
   - **Type**: Breakfast, Lunch, Dinner, Snack, Dessert
   - **Diet**: None, Keto, Dairy-free, Paleo, Vegan
@@ -93,7 +93,8 @@ Pylint report will be added later. You can currently verify the pylint status of
 ## Comments
 The project currently covers Parts 1–11 of the video lectures. All requirements for the second interim submission should be implemented.
 - TODO for next interim submission:
-  - Peer evalutation. 
+  - Peer evalutation. ✔️
+  - Add user page. ✔️
   - Refactor code to use flash() for messages.
   - Refactor html by adding a base.html template and use jinja template inheritance.
   - Decide on the html page styling and overall visual layout.
