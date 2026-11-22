@@ -39,6 +39,17 @@ def get_recipe(recipe_id):
     return res[0] if res else None
 
 
+def get_latest_recipe(user_id):
+    """Fetches the newest recipe published by a user."""
+    sql = """SELECT id, title, created_at
+             FROM recipes
+             WHERE user_id = ?
+             ORDER BY id DESC
+             LIMIT 1"""
+    result = db.query(sql, [user_id])
+    return result[0] if result else None
+
+
 def update_recipe(recipe_id, form):
     """Update an existing recipe."""
     sql = """UPDATE recipes

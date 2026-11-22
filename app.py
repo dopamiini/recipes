@@ -1,6 +1,7 @@
 """ Main application module. """
 import secrets
 import sqlite3
+from datetime import datetime
 from flask import (
     Flask,
     abort,
@@ -73,6 +74,13 @@ def validate_recipe_form():
         "instructions": instructions,
         "message": message,
     }
+
+
+@app.template_filter("eu_datetime")
+def eu_datetime(value):
+    """Display time format in EU standard."""
+    dt = datetime.strptime(value, "%Y-%m-%d %H:%M")
+    return dt.strftime("%d.%m.%Y %H:%M")
 
 
 @app.route("/")
@@ -240,6 +248,25 @@ def create():
     session["message"] = "Account has been created successfully!"
     session["message_type"] = "success"
     return redirect("/")
+
+
+@app.route("/user/<int:user_id>")
+def show_user(user_id):
+    """Displays user's profile page passing it to a template."""
+    user = users.get_user_id(user_id)
+
+    if not user:
+        abort(404)
+
+    latest_recipe = recipes.get_latest_recipe(user_id)
+    user_recipes = users.get_recipes(user_id)
+
+    return render_template(
+        "show_user.html",
+        user=user,
+        recipes=user_recipes,
+        latest_recipe=latest_recipe,
+    )
 
 
 @app.route("/new_recipe")

@@ -11,7 +11,7 @@
   <div class="navbar">
     <div class="navbar-links">
       {% if session.username %}
-        <span>Logged in as {{ session.username }}</span> |
+        <span>Logged in as <a href="{{ url_for('show_user', user_id=session.user_id) }}">{{ session.username }}</a></span> |
         <a href="{{ url_for('new_recipe') }}">Add recipe</a> |
           <form action="{{ url_for('logout') }}" method="post">
             <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">

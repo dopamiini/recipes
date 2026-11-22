@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Show user</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+
+<body>
+  <h1>Recipes</h1>
+  <p>
+    <a href="/">Back</a>
+  </p>
+  <hr>
+  <h2>{{ user.username }}</h2>
+  <p>
+    User has {{ recipes | count }} recipes.
+  </p>
+  {% if latest_recipe %}
+  <section>
+    <h3>Latest recipe</h3>
+    <p>
+      <a href="{{ url_for('show_recipe', recipe_id=latest_recipe.id) }}">
+        {{ latest_recipe.title }}
+      </a>
+    </p>
+    {% if latest_recipe.created_at %}
+      <p>
+        Added: {{ latest_recipe.created_at[:16] | eu_datetime }}
+      </p>
+    {% else %}
+      <p>Added date unavailable</p>
+    {% endif %}
+  </section>
+  {% endif %}
+  <h2>Recipes</h2>
+  <ul>
+    {% for recipe in recipes %}
+    <li><a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a></li>
+    {% endfor %}
+  </ul>
+</body>
+
+</html>
