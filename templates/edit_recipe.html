@@ -17,19 +17,19 @@
   <form action="{{ url_for('update_recipe') }}" method="post">
     <p>
       Name: <br/>
-      <input type="text" name="title" maxlength="50" size="50" value="{{ recipe.title }}">
+      <input type="text" name="title" maxlength="50" size="50" value="{{ recipe.title }}" required>
     </p>
     <p>
       Description: <br>
-      <textarea name="description" rows="8" cols="80" maxlength="1000">{{ recipe.description }}</textarea>
+      <textarea name="description" rows="8" cols="80" maxlength="80" required>{{ recipe.description }}</textarea>
     </p>
     <p>
-      Ingredients: <br />
-      <textarea name="ingredients" rows="4" cols="80" maxlength="1000">{{ recipe.ingredients }}</textarea>
+      Ingredients: <br>
+      <textarea name="ingredients" rows="4" cols="80" maxlength="500" required>{{ recipe.ingredients }}</textarea>
     </p>
     <p>
       Instructions: <br>
-      <textarea name="instructions" rows="8" cols="80" maxlength="1000">{{ recipe.instructions }}</textarea>
+      <textarea name="instructions" rows="8" cols="80" maxlength="500" required>{{ recipe.instructions }}</textarea>
     </p>
     <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">

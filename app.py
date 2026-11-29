@@ -150,14 +150,22 @@ def login():
             username=username,
         )
 
-    username = request.form["username"].strip()
-    password = request.form["password"]
+    username = request.form.get("username", "").strip()
+    password = request.form.get("password", "")
 
     if not username or not password:
         session["message"] = "Username and password are required."
         session["message_type"] = "error"
         session["login_username"] = username
         return redirect("/login")
+
+
+    if len(username) > 15 or len(password) > 24:
+        session["message"] = "Username or password is too long."
+        session["message_type"] = "error"
+        session["login_username"] = username
+        return redirect("/login")
+
 
     user = users.check_login(username, password)
 
@@ -214,11 +222,17 @@ def create():
         message = "Username is required."
         session.pop("register_username", None)
 
+    elif len(username) < 3 or len(username) > 15:
+        message = "Username must be between 3 and 15 characters."
+
     elif users.get_user_username(username):
         message = "Username already exists!"
 
-    elif not password1:
-        message = "Password is required!"
+    elif not password1 or not password1.strip():
+        message = "Password cannot be empty or contain only spaces!"
+
+    elif len(password1) < 8 or len(password1) > 24:
+        message = "Password must be between 8 and 24 characters."
 
     elif not password2:
         message = "Please confirm your password!"

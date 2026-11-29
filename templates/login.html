@@ -22,11 +22,11 @@
   <form action="{{ url_for('login') }}" method="post">
     <p>
       Username: <br>
-      <input type="text" name="username" value="{{ username }}">
+      <input type="text" name="username" value="{{ username }}" required>
     </p>
     <p>
-      Password: <br />
-      <input type="password" name="password">
+      Password: <br>
+      <input type="password" name="password" required>
     </p>
     <input type="submit" value="Sign in">
   </form>
