@@ -101,7 +101,7 @@ def index():
 @app.route("/find_recipe")
 def find_recipe():
     """Search form for recipes by search term."""
-    search = request.args.get("search", "")
+    search = request.args.get("search", "").strip()
 
     if len(search) > 50:
         abort(400)
