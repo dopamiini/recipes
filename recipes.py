@@ -242,3 +242,48 @@ def remove_rating(rating_id, user_id):
     sql = """DELETE FROM ratings
              WHERE id = ? AND user_id = ?"""
     db.execute(sql, [rating_id, user_id])
+
+
+def get_comments(recipe_id):
+    """Retrieves all user comments for a given recipe."""
+    sql = """SELECT comments.id,
+                    comments.user_id,
+                    comments.comment,
+                    comments.created_at,
+                    users.username
+             FROM comments
+             JOIN users ON comments.user_id = users.id
+             WHERE comments.recipe_id = ?
+             ORDER BY comments.id DESC"""
+    return db.query(sql, [recipe_id])
+
+
+def get_comment_by_id(comment_id):
+    """Retrieves user comment for recipe by comment id."""
+    sql = """SELECT id, recipe_id, user_id, comment
+             FROM comments
+             WHERE id = ?"""
+    res = db.query(sql, [comment_id])
+    return res[0] if res else None
+
+
+def add_comment(recipe_id, user_id, comment):
+    """ Adds a user comment to a recipe."""
+    sql = """INSERT INTO comments (recipe_id, user_id, comment)
+             VALUES (?, ?, ?)"""
+    db.execute(sql, [recipe_id, user_id, comment])
+
+
+def update_comment(comment_id, user_id, new_comment):
+    """Updates a user comment for a recipe."""
+    sql = """UPDATE comments
+             SET comment = ?
+             WHERE id = ? AND user_id = ?"""
+    db.execute(sql, [new_comment, comment_id, user_id])
+
+
+def remove_comment(comment_id, user_id):
+    """Removes a user comment from a recipe."""
+    sql = """DELETE FROM comments
+             WHERE id = ? AND user_id = ?"""
+    db.execute(sql, [comment_id, user_id])

@@ -212,7 +212,7 @@ def show_recipe(recipe_id):
     message, message_type = get_flash_messages()
 
     categories = recipes.get_categories(recipe_id)
-
+    comments = recipes.get_comments(recipe_id)
     ratings = recipes.get_ratings(recipe_id)
     average_rating, rating_count = recipes.get_rating(recipe_id)
 
@@ -228,10 +228,28 @@ def show_recipe(recipe_id):
         message=message,
         message_type=message_type,
         categories=categories,
+        comments=comments,
         ratings=ratings,
         average_rating=average_rating,
         rating_count=rating_count,
         user_rating=user_rating,
+    )
+
+
+@app.route("/recipe/<int:recipe_id>/comments")
+def show_comments(recipe_id):
+    """Displays comments for a recipe."""
+    recipe = recipes.get_recipe(recipe_id)
+
+    if not recipe:
+        abort(404)
+
+    comments = recipes.get_comments(recipe_id)
+
+    return render_template(
+        "show_comments.html",
+        recipe=recipe,
+        comments=comments,
     )
 
 
@@ -549,6 +567,114 @@ def remove_recipe(recipe_id):
             return redirect("/")
 
     return redirect("/recipe/" + str(recipe_id))
+
+
+@app.route("/create_comment", methods=["POST"])
+def create_comment():
+    """Creates a recipe comment. Verifies and validates user and the form submission."""
+    require_login()
+    check_csrf()
+
+    recipe_id = request.form.get("recipe_id", type=int)
+
+    if recipe_id is None:
+        abort(400)
+
+    recipe = recipes.get_recipe(recipe_id)
+
+    if not recipe:
+        abort(404)
+
+    user_id = session["user_id"]
+    comment = request.form.get("comment", "").strip()
+
+    if not comment:
+        session["message"] = "Comments cannot be empty."
+        session["message_type"] = "error"
+        return redirect("/recipe/" + str(recipe_id))
+
+    if len(comment) > 200:
+        session["message"] = "Comments must be at most 200 characters."
+        session["message_type"] = "error"
+        return redirect("/recipe/" + str(recipe_id))
+
+    recipes.add_comment(recipe_id, user_id, comment)
+
+    return redirect("/recipe/" + str(recipe_id))
+
+
+@app.route("/edit_comment/<int:comment_id>", methods=["GET", "POST"])
+def edit_comment(comment_id):
+    """Handles editing a comment. Checks user is logged in and verifies they own it."""
+    require_login()
+
+    comment = recipes.get_comment_by_id(comment_id)
+
+    if not comment:
+        abort(404)
+
+    if comment["user_id"] != session.get("user_id"):
+        abort(403)
+
+    if request.method == "GET":
+        return render_template(
+            "edit_comment.html",
+            comment=comment,
+        )
+
+    check_csrf()
+
+    new_comment = request.form.get("comment", "").strip()
+
+    if not new_comment:
+        session["message"] = "Comment cannot be empty."
+        session["message_type"] = "error"
+        return render_template(
+            "edit_comment.html",
+            comment=comment,
+            comment_text=new_comment,
+        )
+
+    recipes.update_comment(
+        comment["id"],
+        session["user_id"],
+        new_comment,
+    )
+
+    session["message"] = "Comment updated successfully!"
+    session["message_type"] = "success"
+
+    return redirect("/recipe/" + str(comment["recipe_id"]))
+
+
+@app.route("/remove_comment/<int:comment_id>", methods=["GET", "POST"])
+def remove_comment(comment_id):
+    """Handles comment removal. Checks user logged in, verifies ownership, and asks confirmation."""
+    require_login()
+
+    comment = recipes.get_comment_by_id(comment_id)
+
+    if not comment:
+        abort(404)
+
+    if comment["user_id"] != session.get("user_id"):
+        abort(403)
+
+    if request.method == "GET":
+        return render_template(
+            "remove_comment.html",
+            comment=comment,
+        )
+
+    check_csrf()
+
+    if "remove" in request.form:
+        recipes.remove_comment(comment_id, session["user_id"])
+        print("Redirecting to:", "/recipe/" + str(comment["recipe_id"]))
+        return redirect("/recipe/" + str(comment["recipe_id"]))
+
+    print("Redirecting to:", "/recipe/" + str(comment["recipe_id"]))
+    return redirect("/recipe/" + str(comment["recipe_id"]))
 
 
 @app.route("/create_rating", methods=["POST"])
