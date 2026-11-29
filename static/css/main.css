@@ -16,20 +16,6 @@ a:active {
     color: blue;
 }
 
-/* Navigation bar for each url */
-.navbar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-/* Navigation bar links */
-.navbar-links {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
 /* Logout button as text link */
 .link-button {
     background: none;
@@ -41,10 +27,64 @@ a:active {
     cursor: pointer;
 }
 
-/* Search form on index page */
+/* Navbar and search */
+.navbar {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 20px;
+}
+
+.navbar-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.navbar-links form {
+    display: inline;
+    margin: 0;
+}
+
 .search-form {
     display: flex;
     align-items: center;
     gap: 5px;
     margin: 0;
+}
+
+.search-form input {
+    width: 220px;
+}
+
+/* Category filters */
+.filters {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 15px 0;
+}
+
+.category-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.category-label {
+    min-width: 100px;
+    font-weight: bold;
+}
+
+.category-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.category-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
 }

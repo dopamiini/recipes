@@ -2,7 +2,30 @@
 import db
 
 
-def add_recipe(user_id, form):
+def get_all_categories():
+    """Retrieves categories into dict. Used to display available category values."""
+    sql = "SELECT category_type, value FROM categories ORDER BY id"
+    res = db.query(sql)
+
+    categories = {}
+    for category_type, value in res:
+        categories[category_type] = []
+    for category_type, value in res:
+        categories[category_type].append(value)
+
+    return categories
+
+
+def get_categories(recipe_id):
+    """Helper function to retrieve and display categories for web pages."""
+    sql = """SELECT c.category_type, c.value
+             FROM recipe_categories AS rc
+             JOIN categories AS c ON rc.category_id = c.id
+             WHERE rc.recipe_id = ?"""
+    return db.query(sql, [recipe_id])
+
+
+def add_recipe(user_id, form, categories):
     """Add a recipe and its categories to the database."""
     sql = """INSERT INTO recipes
              (user_id, title, description, ingredients, instructions)
@@ -15,6 +38,26 @@ def add_recipe(user_id, form):
         form["ingredients"],
         form["instructions"],
     ])
+
+    recipe_id = db.last_insert_id()
+
+    for category_type, value in categories:
+        sql = """SELECT id FROM categories
+                 WHERE category_type = ? AND value = ?"""
+
+        res = db.query(sql, [category_type, value])
+
+        if not res:
+            raise ValueError(
+                f"Category not found: {category_type}, {value}"
+            )
+
+        category_id = res[0][0]
+
+        sql = """INSERT INTO recipe_categories (recipe_id, category_id)
+             VALUES (?, ?)"""
+
+        db.execute(sql, [recipe_id, category_id])
 
 
 def get_recipes():
@@ -67,6 +110,23 @@ def update_recipe(recipe_id, form):
         recipe_id
     ])
 
+    sql = """DELETE FROM recipe_categories
+         WHERE recipe_id = ?"""
+    db.execute(sql, [recipe_id])
+
+    for category_type, value in form["categories"]:
+
+        sql = """SELECT id FROM categories
+                 WHERE category_type = ? AND value = ?"""
+        res = db.query(sql, [category_type, value])
+
+        if res:
+            category_id = res[0]["id"]
+
+            sql = """INSERT INTO recipe_categories
+                     (recipe_id, category_id)
+                     VALUES (?, ?)"""
+            db.execute(sql, [recipe_id, category_id])
 
 def remove_recipe(recipe_id):
     """Handles removing a given recipe from the database."""
@@ -81,3 +141,41 @@ def find_recipes(query):
              WHERE title LIKE ? OR description LIKE ?
              ORDER BY id DESC"""
     return db.query(sql, ["%" + query + "%", "%" + query + "%"])
+
+
+def find_recipes_by_categories(selected_categories, query=""):
+    """Filtered search for recipes having selected categories."""
+    conditions = []
+    params = []
+
+    for category_type, value in selected_categories:
+        conditions.append(
+            "(categories.category_type = ? AND categories.value = ?)"
+        )
+        params.extend([category_type, value])
+
+    sql = """
+        SELECT recipes.id, recipes.title
+        FROM recipes
+        JOIN recipe_categories
+            ON recipes.id = recipe_categories.recipe_id
+        JOIN categories
+            ON recipe_categories.category_id = categories.id
+        WHERE (""" + " OR ".join(conditions) + ")"
+
+    if query:
+        sql += """
+            AND (
+                recipes.title LIKE ?
+                OR recipes.description LIKE ?
+            )"""
+        params.extend(["%" + query + "%", "%" + query + "%"])
+
+    sql += """
+        GROUP BY recipes.id, recipes.title
+        HAVING COUNT(DISTINCT categories.id) = ?
+        ORDER BY recipes.id DESC"""
+
+    params.append(len(selected_categories))
+
+    return db.query(sql, params)

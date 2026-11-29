@@ -31,6 +31,20 @@
       Instructions: <br>
       <textarea name="instructions" rows="8" cols="80" maxlength="500" required>{{ instructions }}</textarea>
     </p>
+    {% for group in categories %}
+    <p>
+      {{ group }}: <br>
+      <select name="categories">
+        <option value="">Choose a category</option>
+      {% for option in categories[group] %}
+        <option value="{{ group }}:{{ option }}"
+          {% if group ~ ':' ~ option in selected_categories %}selected{% endif %}>
+          {{ option }}
+        </option>
+      {% endfor %}
+      </select>
+    </p>
+    {% endfor %}
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
     <input type="submit" value="Add recipe">
   </form>

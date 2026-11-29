@@ -56,6 +56,43 @@ def validate_recipe_fields(title, description, ingredients, instructions):
     return None
 
 
+def validate_recipe_categories(selected_categories, all_categories):
+    """Validate and return selected recipe categories."""
+    categories = []
+
+    for entry in selected_categories:
+        if not entry:
+            continue
+
+        parts = entry.split(":", 1)
+
+        if len(parts) != 2:
+            abort(400)
+
+        category_type, value = parts
+
+        if category_type not in all_categories:
+            abort(403)
+
+        if value not in all_categories[category_type]:
+            abort(403)
+
+        categories.append((category_type, value))
+
+    return categories
+
+
+def validate_required_categories(all_categories, categories):
+    """Check every category group has a selection."""
+    selected_groups = {category_type for category_type, value in categories}
+
+    for group in all_categories:
+        if group not in selected_groups:
+            return f"Please select an option for {group}."
+
+    return None
+
+
 def validate_recipe_form():
     """Validate form entries for new recipe."""
     title = request.form.get("title", "").strip()
@@ -63,15 +100,28 @@ def validate_recipe_form():
     ingredients = request.form.get("ingredients", "").strip()
     instructions = request.form.get("instructions", "").strip()
 
+    all_categories = recipes.get_all_categories()
+    selected_categories = request.form.getlist("categories")
+
     message = validate_recipe_fields(
         title, description, ingredients, instructions
     )
+
+    categories = validate_recipe_categories(
+        selected_categories, all_categories
+    )
+
+    if not message:
+        message = validate_required_categories(all_categories, categories)
 
     return {
         "title": title,
         "description": description,
         "ingredients": ingredients,
         "instructions": instructions,
+        "all_categories": all_categories,
+        "selected_categories": selected_categories,
+        "categories": categories,
         "message": message,
     }
 
@@ -85,16 +135,49 @@ def eu_datetime(value):
 
 @app.route("/")
 def index():
-    """Display the main page."""
+    """Homepage displaying and searching recipes."""
+
     message, message_type = get_flash_messages()
 
-    all_recipes = recipes.get_recipes()
+    query = request.args.get("query", "").strip()
+
+    if len(query) > 80:
+        abort(400)
+
+    categories = recipes.get_all_categories()
+
+    selected_values = list(dict.fromkeys(request.args.getlist("category")))
+
+    selected_categories = []
+
+    for entry in selected_values:
+        parts = entry.split(":", 1)
+
+        if len(parts) != 2:
+            abort(400)
+
+        category_type, value = parts
+
+        if category_type not in categories or value not in categories[category_type]:
+            abort(400)
+
+        selected_categories.append((category_type, value))
+
+    if selected_categories:
+        results = recipes.find_recipes_by_categories(selected_categories, query)
+    elif query:
+        results = recipes.find_recipes(query)
+    else:
+        results = recipes.get_recipes()
 
     return render_template(
         "index.html",
         message=message,
         message_type=message_type,
-        recipes=all_recipes,
+        query=query,
+        recipes=results,
+        categories=categories,
+        selected_categories=selected_values,
     )
 
 
@@ -128,11 +211,14 @@ def show_recipe(recipe_id):
 
     message, message_type = get_flash_messages()
 
+    categories = recipes.get_categories(recipe_id)
+
     return render_template(
         "show_recipe.html",
         recipe=recipe,
         message=message,
         message_type=message_type,
+        categories=categories,
     )
 
 
@@ -288,6 +374,8 @@ def new_recipe():
     """Displays form for creating a new recipe."""
     require_login()
 
+    categories = recipes.get_all_categories()
+
     message, message_type = get_flash_messages()
 
     return render_template(
@@ -298,6 +386,8 @@ def new_recipe():
         description="",
         ingredients="",
         instructions="",
+        categories=categories,
+        selected_categories=[],
     )
 
 
@@ -318,6 +408,8 @@ def create_recipe():
             description=form["description"],
             ingredients=form["ingredients"],
             instructions=form["instructions"],
+            categories=form["all_categories"],
+            selected_categories=form["selected_categories"],
         )
 
     user_id = session["user_id"]
@@ -325,6 +417,7 @@ def create_recipe():
     recipes.add_recipe(
         user_id,
         form,
+        form["categories"],
     )
 
     session.pop("recipe_form", None)
@@ -347,9 +440,18 @@ def edit_recipe(recipe_id):
     if recipe["user_id"] != session.get("user_id"):
         abort(403)
 
+    all_categories = recipes.get_all_categories()
+    categories = {}
+    for group in all_categories:
+        categories[group] = ""
+    for entry in recipes.get_categories(recipe_id):
+        categories[entry["category_type"]] = entry ["value"]
+
     return render_template(
         "edit_recipe.html",
         recipe=recipe,
+        categories=categories,
+        all_categories=all_categories,
     )
 
 
@@ -374,6 +476,14 @@ def update_recipe():
 
     form = validate_recipe_form()
 
+    categories = {
+        group: ""
+        for group in form["all_categories"]
+    }
+
+    for category_type, value in form["categories"]:
+        categories[category_type] = value
+
     if form["message"]:
         recipe_data = dict(recipe)
 
@@ -387,6 +497,8 @@ def update_recipe():
             recipe=recipe_data,
             message=form["message"],
             message_type="error",
+            categories=categories,
+            all_categories=form["all_categories"],
         )
 
     recipes.update_recipe(recipe_id, form)
