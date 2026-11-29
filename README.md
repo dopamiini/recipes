@@ -68,11 +68,11 @@ These are the minimum requirements to be implemented for functionality as listed
   - It shows the number of recipes the user has added. ✔️
   - It lists all the recipes the user has added. ✔️
 - The user can assign one or more categories to a recipe. Categories are divided into the following types:
-  - **Type**: Breakfast, Lunch, Dinner, Snack, Dessert
-  - **Diet**: None, Keto, Dairy-free, Paleo, Vegan
+  - **Type**: Breakfast, Lunch, Dinner, Snack, Dessert ✔️
+  - **Diet**: None, Keto, Dairy-free, Paleo, Vegan ✔️
 - Registered users can comment and rate other recipes.
-  - Recipes show user comments. Each user can add multiple comments to each recipe.
-  - Recipes show the average rating score. Each user can only rate a single recipe once.
+  - Recipes show user comments. Each user can add multiple comments to each recipe. ✔️
+  - Recipes show the average rating score. Each user can only rate a single recipe once. ✔️
 
 ## Data Entities
 The primary entity is a **recipe**, and the secondary entities are **comments** and **ratings** associated with a recipe.
@@ -91,10 +91,12 @@ Testing documentation and test cases can be found in the file [testing.md](docum
 Pylint report will be added later. You can currently verify the pylint status of the code via the banner at the top of this page.
 
 ## Comments
-The project currently covers Parts 1–11 of the video lectures. All requirements for the second interim submission should be implemented.
+The project currently covers Parts 1–17 of the video lectures. All requirements for the fourth interim submission should be implemented.
+- Recent updates:
+  - The corrections suggested in the feedback should be addressed. ✔️
+  - Categories for recipes were added. ✔️
+  - Ratings and comments for recipes were added. ✔️
 - TODO for next interim submission:
-  - Peer evalutation. ✔️
-  - Add user page. ✔️
   - Refactor code to use flash() for messages.
   - Refactor html by adding a base.html template and use jinja template inheritance.
   - Decide on the html page styling and overall visual layout.
