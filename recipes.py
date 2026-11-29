@@ -179,3 +179,66 @@ def find_recipes_by_categories(selected_categories, query=""):
     params.append(len(selected_categories))
 
     return db.query(sql, params)
+
+
+def get_rating(recipe_id):
+    """Calculates avg. rating and total ratings for recipe, then rendered on show_recipe.html."""
+    sql = """
+        SELECT AVG(rating), COUNT(*)
+        FROM ratings
+        WHERE recipe_id = ?"""
+    result = db.query(sql, (recipe_id,))[0]
+    return result[0], result[1]
+
+
+def get_ratings(recipe_id):
+    """Fetches all newest ratings for given recipe and users who rated it."""
+    sql = """SELECT ratings.id,
+                    ratings.user_id,
+                    ratings.rating,
+                    users.username
+             FROM ratings
+             JOIN users ON ratings.user_id = users.id
+             WHERE ratings.recipe_id = ?
+             ORDER BY ratings.id DESC"""
+    return db.query(sql, [recipe_id])
+
+
+def get_user_rating(recipe_id, user_id):
+    """Checks if user has rated recipe. Returns ratings id and score or None."""
+    sql = """SELECT id, rating
+             FROM ratings
+             WHERE recipe_id = ? AND user_id = ?"""
+    res = db.query(sql, [recipe_id, user_id])
+    return res[0] if res else None
+
+
+def get_rating_by_id(rating_id):
+    """Rating lookup by id and returns associated recipe and user."""
+    sql = """SELECT recipe_id, user_id
+             FROM ratings
+             WHERE id = ?"""
+    res = db.query(sql, [rating_id])
+    return res[0] if res else None
+
+
+def add_rating(recipe_id, user_id, rating):
+    """Adds a rating to a recipe by given user."""
+    sql = """INSERT INTO ratings (recipe_id, user_id, rating)
+             VALUES (?, ?, ?)"""
+    db.execute(sql, [recipe_id, user_id, rating])
+
+
+def update_rating(rating_id, user_id, rating):
+    """Updates the rating for a recipe by given user."""
+    sql = """UPDATE ratings
+             SET rating = ?
+             WHERE id = ? AND user_id = ?"""
+    db.execute(sql, [rating, rating_id, user_id])
+
+
+def remove_rating(rating_id, user_id):
+    """Removes the ratings for a recipe by given user."""
+    sql = """DELETE FROM ratings
+             WHERE id = ? AND user_id = ?"""
+    db.execute(sql, [rating_id, user_id])

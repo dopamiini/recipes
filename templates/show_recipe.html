@@ -21,7 +21,16 @@
   {% endif %}
   <h2>{{ recipe.title }}</h2>
   <p>
-    Created by {{ recipe.username }}
+    Created by <a href="/user/{{ recipe.user_id }}">{{ recipe.username }}</a>
+  </p>
+  <p class="recipe-rating">
+    Average rating:
+    {% if rating_count %}
+      <strong>⭐ {{ "%.1f"|format(average_rating) }} / 5</strong>
+      ({{ rating_count }} ratings)
+    {% else %}
+      No ratings yet
+    {% endif %}
   </p>
   <h3>Description</h3>
   <p>{{ recipe.description }}</p>
@@ -29,6 +38,54 @@
   <p>{{ recipe.ingredients }}</p>
   <h3>Instructions</h3>
   <p>{{ recipe.instructions }}</p>
+  <div class="rating">
+  {% if session.user_id %}
+    {% if user_rating %}
+      <h3>Your rating</h3>
+      <p>You rated this recipe {{ user_rating.rating }} / 5.</p>
+      <form action="{{ url_for('edit_rating') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <input type="hidden" name="rating_id" value="{{ user_rating.id }}">
+        <div>
+          <label for="edit_rating">Change your rating:</label>
+          <select id="edit_rating" name="rating" required>
+          {% for score in range(1, 6) %}
+            <option value="{{ score }}"
+              {% if score == user_rating.rating %}selected{% endif %}>
+              {{ score }} star{% if score != 1 %}s{% endif %}
+            </option>
+          {% endfor %}
+          </select>
+        </div>
+        <button type="submit">Update rating</button>
+      </form>
+      <form action="{{ url_for('remove_rating') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <input type="hidden" name="rating_id" value="{{ user_rating.id }}">
+        <button type="submit">Remove rating</button>
+      </form>
+    {% else %}
+      <h3>Rate this recipe</h3>
+      <form action="{{ url_for('create_rating') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+        <label for="rating">Choose a score:</label>
+        <select id="rating" name="rating" required>
+          <option value="">Select a rating</option>
+        {% for score in range(1, 6) %}
+          <option value="{{ score }}">
+            {{ score }} star{% if score != 1 %}s{% endif %}
+          </option>
+        {% endfor %}
+        </select>
+        <button type="submit">Rate recipe</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <h3>Rate this recipe</h3>
+    <p>You need a registered account to rate this recipe.</p>
+  {% endif %}
+  </div>
 </body>
 
 </html>

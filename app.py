@@ -213,12 +213,25 @@ def show_recipe(recipe_id):
 
     categories = recipes.get_categories(recipe_id)
 
+    ratings = recipes.get_ratings(recipe_id)
+    average_rating, rating_count = recipes.get_rating(recipe_id)
+
+    user_rating = None
+    if session.get("user_id"):
+        user_rating = recipes.get_user_rating(
+            recipe_id, session["user_id"]
+        )
+
     return render_template(
         "show_recipe.html",
         recipe=recipe,
         message=message,
         message_type=message_type,
         categories=categories,
+        ratings=ratings,
+        average_rating=average_rating,
+        rating_count=rating_count,
+        user_rating=user_rating,
     )
 
 
@@ -534,5 +547,105 @@ def remove_recipe(recipe_id):
         if "remove" in request.form:
             recipes.remove_recipe(recipe_id)
             return redirect("/")
+
+    return redirect("/recipe/" + str(recipe_id))
+
+
+@app.route("/create_rating", methods=["POST"])
+def create_rating():
+    """Handles rating submission for a recipe. Checks user is logged in and verifies submission."""
+    require_login()
+    check_csrf()
+
+    recipe_id = request.form.get("recipe_id", type=int)
+    rating = request.form.get("rating", type=int)
+
+    if recipe_id is None:
+        abort(400)
+
+    recipe = recipes.get_recipe(recipe_id)
+    if not recipe:
+        abort(404)
+
+    if rating is None:
+        session["message"] = "Rating is required."
+        session["message_type"] = "error"
+        return redirect("/recipe/" + str(recipe_id))
+
+    if not 1 <= rating <= 5:
+        abort(400)
+
+    user_id = session["user_id"]
+
+    existing_rating = recipes.get_user_rating(recipe_id, user_id)
+    if existing_rating:
+        abort(409, description="You have already rated this recipe.")
+
+    recipes.add_rating(recipe_id, user_id, rating)
+
+    return redirect("/recipe/" + str(recipe_id))
+
+
+@app.route("/edit_rating", methods=["POST"])
+def edit_rating():
+    """Handles editing recipe rating. Checks user is logged in and verifies rating ownership."""
+    require_login()
+    check_csrf()
+
+    rating_id = request.form.get("rating_id", type=int)
+    rating = request.form.get("rating", type=int)
+
+    if rating_id is None:
+        abort(400)
+
+    existing_rating = recipes.get_rating_by_id(rating_id)
+
+    if not existing_rating:
+        abort(404)
+
+    user_id = session["user_id"]
+
+    if existing_rating[1] != user_id:
+        abort(403)
+
+    recipe_id = existing_rating[0]
+
+    if rating is None:
+        session["message"] = "Rating is required."
+        session["message_type"] = "error"
+        return redirect("/recipe/" + str(recipe_id))
+
+    if not 1 <= rating <= 5:
+        abort(400)
+
+    recipes.update_rating(rating_id, user_id, rating)
+
+    return redirect("/recipe/" + str(recipe_id))
+
+
+@app.route("/remove_rating", methods=["POST"])
+def remove_rating():
+    """Removes recipe rating. Checks user is logged in, verifies ownership, and removes it."""
+    require_login()
+    check_csrf()
+
+    rating_id = request.form.get("rating_id", type=int)
+
+    if rating_id is None:
+        abort(400)
+
+    user_id = session["user_id"]
+
+    existing_rating = recipes.get_rating_by_id(rating_id)
+
+    if not existing_rating:
+        abort(404)
+
+    if existing_rating[1] != user_id:
+        abort(403)
+
+    recipe_id = existing_rating[0]
+
+    recipes.remove_rating(rating_id, user_id)
 
     return redirect("/recipe/" + str(recipe_id))
