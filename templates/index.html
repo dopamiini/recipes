@@ -1,99 +1,78 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
-<head>
-  <title>Recipes</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-</head>
-
-<body>
-  <h1>Recipes</h1>
-  <div class="navbar">
-    <div class="navbar-links">
-      {% if session.username %}
-        <span>
-          Logged in as
-          <a href="{{ url_for('show_user', user_id=session.user_id) }}">
-            {{ session.username }}
-          </a>
-        </span> |
-        <a href="{{ url_for('new_recipe') }}">Add recipe</a> |
-        <form action="{{ url_for('logout') }}" method="post">
-          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-          <button type="submit" class="link-button">Logout</button>
-        </form>
-      {% else %}
-        <a href="{{ url_for('login') }}">Sign in</a> |
-        <a href="{{ url_for('register') }}">Register</a>
-      {% endif %}
-    </div>
-     <div class="search-form">
-    <form action="{{ url_for('index') }}" method="get" class="search-form">
-      <input
-        type="text"
-        name="query"
-        placeholder="Search recipes..."
-        value="{{ query }}"
-        maxlength="50"
-      >
-      <button type="submit">Search</button>
-    </form>
-    </div>
-  </div>
-
-  <hr>
-  <form action="{{ url_for('index') }}" method="get" id="category-form">
-  <input type="hidden" name="query" value="{{ query }}">
-
-  <div class="filters">
-    {% for group, values in categories.items() %}
-      <div class="category-row">
-        <span class="category-label">{{ group }}</span>
-
-        <div class="category-options">
-          {% for value in values %}
-            <label class="category-chip">
-              <input
-                type="checkbox"
-                name="category"
-                value="{{ group }}:{{ value }}"
-                {% if (group ~ ':' ~ value) in selected_categories %}
-                  checked
-                {% endif %}
-                onchange="this.form.submit()"
-              >
-              {{ value }}
-            </label>
-          {% endfor %}
-        </div>
+  <head>
+    <title>Recipes</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/main.css') }}">
+  </head>
+  <body>
+    <h1>Recipes</h1>
+    <div class="navbar">
+      <div class="navbar-links">
+        {% if session.username %}
+          <span>
+            Logged in as
+            <a href="{{ url_for('show_user', user_id=session.user_id) }}">{{ session.username }}</a>
+          </span> |
+          <a href="{{ url_for('new_recipe') }}">Add recipe</a> |
+          <form action="{{ url_for('logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+            <button type="submit" class="link-button">Logout</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}">Sign in</a> |
+          <a href="{{ url_for('register') }}">Register</a>
+        {% endif %}
       </div>
-    {% endfor %}
-  </div>
-
-  </form>
-  <hr>
-
-  <!-- Recipe results -->
-  {% if message %}
-    <p id="message" class="{{ message_type }}">{{ message }}</p>
-  {% endif %}
-
-  <h2>Recipes</h2>
-
-  {% if recipes %}
-    <ul>
-      {% for recipe in recipes %}
-        <li>
-          <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">
-            {{ recipe.title }}
-          </a>
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p>No recipes found.</p>
-  {% endif %}
-
-</body>
+      <div class="search-form">
+        <form action="{{ url_for('index') }}" method="get" class="search-form">
+          <input type="text"
+                 name="query"
+                 placeholder="Search recipes..."
+                 value="{{ query }}"
+                 maxlength="50">
+          <button type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+    <hr>
+    <form action="{{ url_for('index') }}" method="get" id="category-form">
+      <input type="hidden" name="query" value="{{ query }}">
+      <div class="filters">
+        {% for group, values in categories.items() %}
+          <div class="category-row">
+            <span class="category-label">{{ group }}</span>
+            <div class="category-options">
+              {% for value in values %}
+                <label class="category-chip">
+                  <input type="checkbox"
+                         name="category"
+                         value="{{ group }}:{{ value }}"
+                         {% if (group ~ ':' ~ value) in selected_categories %} checked {% endif %}
+                         onchange="this.form.submit()">
+                  {{ value }}
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </form>
+    <hr>
+    {% if message %}
+      <p id="message" class="{{ message_type }}">{{ message }}</p>
+    {% endif %}
+    <h2>Recipes</h2>
+    {% if recipes %}
+      <ul>
+        {% for recipe in recipes %}
+          <li>
+            <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No recipes found.</p>
+    {% endif %}
+  </body>
 </html>
