@@ -17,6 +17,11 @@ import users
 app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
 
+@app.before_request
+def ensure_csrf_token():
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_hex(16)
+
 
 def require_login():
     """Checks user is logged in before allowing access a route."""
@@ -272,6 +277,7 @@ def login():
             username=username,
         )
 
+    check_csrf()
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
 
@@ -281,13 +287,11 @@ def login():
         session["login_username"] = username
         return redirect("/login")
 
-
     if len(username) > 15 or len(password) > 24:
         session["message"] = "Username or password is too long."
         session["message_type"] = "error"
         session["login_username"] = username
         return redirect("/login")
-
 
     user = users.check_login(username, password)
 
@@ -336,6 +340,8 @@ def register():
 @app.route("/create", methods=["POST"])
 def create():
     """Processes the registered information and handles account creation."""
+    check_csrf()
+    
     username = request.form["username"].strip()
     password1 = request.form["password1"]
     password2 = request.form["password2"]
