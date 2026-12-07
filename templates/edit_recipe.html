@@ -1,55 +1,94 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-  <title>Edit recipe</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-</head>
+{% block title %}Edit recipe{% endblock %}
 
-<body>
-  <h1>Recipes</h1>
-  <p><a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">Back</a></p>
-  <hr>
-  {% if message %}
-    <p id="message" class="{{ message_type }}">{{ message }}</p>
-  {% endif %}
-  <h2>Edit recipe</h2>
-  <form action="{{ url_for('update_recipe') }}" method="post">
-    <p>
-      Name: <br/>
-      <input type="text" name="title" maxlength="50" size="50" value="{{ recipe.title }}" required>
-    </p>
-    <p>
-      Description: <br>
-      <textarea name="description" rows="8" cols="80" maxlength="80" required>{{ recipe.description }}</textarea>
-    </p>
-    <p>
-      Ingredients: <br>
-      <textarea name="ingredients" rows="4" cols="80" maxlength="500" required>{{ recipe.ingredients }}</textarea>
-    </p>
-    <p>
-      Instructions: <br>
-      <textarea name="instructions" rows="8" cols="80" maxlength="500" required>{{ recipe.instructions }}</textarea>
-    </p>
-    {% for group in all_categories %}
-    <p>
-      {{ group }}: <br>
-      <select name="categories">
-        <option value="">Choose a category</option>
-      {% for option in all_categories[group] %}
-        {% if categories[group] == option %}
-          <option value="{{ group }}:{{ option }}" selected>{{ option }}</option>
-        {% else %}
-          <option value="{{ group }}:{{ option }}">{{ option }}</option>
-        {% endif %}
-      {% endfor %}
-      </select>
-    </p>
-    {% endfor %}
-    <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
-    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-    <input type="submit" value="Update">
-  </form>
-</body>
+{% block content %}
 
-</html>
+<div class="recipe-form-container">
+
+    <div class="recipe-form-header">
+        <h2>Edit recipe</h2>
+        <p>Update your recipe details below.</p>
+    </div>
+
+    {% if message %}
+        <p id="message" class="{{ message_type }}">{{ message }}</p>
+    {% endif %}
+
+    <form action="{{ url_for('update_recipe') }}" method="post">
+
+        <p>
+            Name:
+            <input
+                type="text"
+                name="title"
+                maxlength="50"
+                value="{{ recipe.title }}"
+                required
+            >
+        </p>
+
+        <p>
+            Description:
+            <textarea
+                name="description"
+                rows="5"
+                maxlength="80"
+                required
+            >{{ recipe.description }}</textarea>
+        </p>
+
+        <p>
+            Ingredients:
+            <textarea
+                name="ingredients"
+                rows="5"
+                maxlength="500"
+                required
+            >{{ recipe.ingredients }}</textarea>
+        </p>
+
+        <p>
+            Instructions:
+            <textarea
+                name="instructions"
+                rows="7"
+                maxlength="500"
+                required
+            >{{ recipe.instructions }}</textarea>
+        </p>
+
+        {% for group in all_categories %}
+            <p>
+                {{ group }}:
+
+                <select name="categories">
+                    <option value="">Choose a category</option>
+
+                    {% for option in all_categories[group] %}
+                        <option
+                            value="{{ group }}:{{ option }}"
+                            {% if categories[group] == option %}selected{% endif %}
+                        >
+                            {{ option }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </p>
+        {% endfor %}
+
+        <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+
+        <input type="submit" value="Update recipe">
+
+        <p class="form-back-link">
+            <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">
+                Cancel and go back
+            </a>
+        </p>
+
+    </form>
+
+</div>
+{% endblock %}

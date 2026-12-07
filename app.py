@@ -146,22 +146,27 @@ def index():
 
     categories = recipes.get_all_categories()
 
-    selected_values = list(dict.fromkeys(request.args.getlist("category")))
-
     selected_categories = []
+    selected_values = []
 
-    for entry in selected_values:
+    for category_type, values in categories.items():
+        entry = request.args.get(f"category_{category_type}", "all")
+
+        if entry == "all":
+            continue
+
         parts = entry.split(":", 1)
 
         if len(parts) != 2:
             abort(400)
 
-        category_type, value = parts
+        entry_type, value = parts
 
-        if category_type not in categories or value not in categories[category_type]:
+        if entry_type != category_type or value not in values:
             abort(400)
 
         selected_categories.append((category_type, value))
+        selected_values.append(entry)
 
     if selected_categories:
         results = recipes.find_recipes_by_categories(selected_categories, query)

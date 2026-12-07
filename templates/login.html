@@ -1,36 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-  <title>Login</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-</head>
+{% block title %}Sign in{% endblock %}
 
-<body>
-  <h1>Recipes</h1>
-  {% if session.username %}
-  <div>
-    (Logged in as {{ session.username }}) |
-    <a href="{{ url_for('logout') }}">Logout</a>
-  </div>
-  {% else %}
-  <p><a href="/">Back</a></p>
-  <hr>
+{% block content %}
+<div class="login-container">
+  <h2>Sign in</h2>
   {% if message %}
     <p id="message" class="{{ message_type }}">{{ message }}</p>
   {% endif %}
   <form action="{{ url_for('login') }}" method="post">
     <p>
-      Username: <br>
+      Username:<br>
       <input type="text" name="username" value="{{ username }}" required>
     </p>
     <p>
-      Password: <br>
+      Password:<br>
       <input type="password" name="password" required>
     </p>
     <input type="submit" value="Sign in">
   </form>
-  {% endif %}
-</body>
-
-</html>
+</div>
+{% endblock %}

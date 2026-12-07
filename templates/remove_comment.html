@@ -1,24 +1,33 @@
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-  <title>Remove comment</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-</head>
+{% extends "base.html" %}
 
-<body>
-  <h1>Recipes</h1>
-  <hr>
-  <h2>Remove comment</h2>
-  <p>Comment: {{ comment["comment"] }}</p>
-  <p>Are you sure you want to remove this comment?</p>
+{% block title %}Remove comment{% endblock %}
 
-  <form action="{{ url_for('remove_comment', comment_id=comment.id) }}" method="POST">
-    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-    <input type="submit" name="remove" value="Remove">
-    <input type="submit" name="back" value="Cancel">
-  </form>
+{% block content %}
+<div class="remove-comment-container">
 
-</body>
+    <div class="remove-comment-header">
+        <h2>Remove comment</h2>
+        <p>Are you sure you want to remove this comment?</p>
+    </div>
 
-</html>
+    <div class="remove-comment-card">
+        <p>{{ comment["comment"] }}</p>
+        <small>This action cannot be undone.</small>
+    </div>
+
+    <form action="{{ url_for('remove_comment', comment_id=comment.id) }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+
+        <div class="remove-comment-actions">
+            <button type="submit" name="remove" value="Remove" class="danger-button">
+                Remove comment
+            </button>
+
+            <button type="submit" name="back" value="Cancel" class="cancel-button">
+                Cancel
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

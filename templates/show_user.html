@@ -1,44 +1,56 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-  <title>Show user</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-</head>
+{% block title %}{{ user.username }}'s page{% endblock %}
 
-<body>
-  <h1>Recipes</h1>
-  <p>
-    <a href="/">Back</a>
-  </p>
-  <hr>
-  <h2>{{ user.username }}</h2>
-  <p>
-    User has {{ recipes | count }} recipes.
-  </p>
-  {% if latest_recipe %}
-  <section>
-    <h3>Latest recipe</h3>
+{% block content %}
+
+<div class="user-page-container">
+
+  <div class="user-page-header">
+    <h2>{{ user.username }}</h2>
     <p>
-      <a href="{{ url_for('show_recipe', recipe_id=latest_recipe.id) }}">
-        {{ latest_recipe.title }}
-      </a>
+      {{ recipes | count }} recipe{% if recipes | count != 1 %}s{% endif %}
     </p>
-    {% if latest_recipe.created_at %}
-      <p>
-        Added: {{ latest_recipe.created_at[:16] | eu_datetime }}
+  </div>
+
+  {% if latest_recipe %}
+    <section class="latest-recipe-section">
+      <h3>Latest recipe</h3>
+
+      <p class="latest-recipe-title">
+        <a href="{{ url_for('show_recipe', recipe_id=latest_recipe.id) }}">
+          {{ latest_recipe.title }}
+        </a>
       </p>
+
+      {% if latest_recipe.created_at %}
+        <p class="recipe-date">
+          Added: {{ latest_recipe.created_at[:16] | eu_datetime }}
+        </p>
+      {% else %}
+        <p class="recipe-date">Added date unavailable</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <section class="user-recipes-section">
+    <h3>Recipes</h3>
+
+    {% if recipes %}
+      <ul class="user-recipe-list">
+        {% for recipe in recipes %}
+          <li>
+            <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">
+              {{ recipe.title }}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
     {% else %}
-      <p>Added date unavailable</p>
+      <p>This user hasn't added any recipes yet.</p>
     {% endif %}
   </section>
-  {% endif %}
-  <h2>Recipes</h2>
-  <ul>
-    {% for recipe in recipes %}
-    <li><a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a></li>
-    {% endfor %}
-  </ul>
-</body>
 
-</html>
+</div>
+
+{% endblock %}

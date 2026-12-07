@@ -1,34 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
 
-<head>
-  <title>Register</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-</head>
+{% block title %}Register{% endblock %}
 
-<body>
-  <h1>Recipes</h1>
-  <div><a href="/">Back</a></div>
-  <hr>
-  {% if message %}
-    <p id="message" class="{{ message_type }}">{{ message }}</p>
-  {% endif %}
-
-  <form action="{{ url_for('create') }}" method="post">
-    <p>
-      Username: <br>
-      <input type="text" name="username" value="{{ username }}" minlength="3" maxlength="15" required>
-    </p>
-    <p>
-      Password: <br>
-      <input type="password" name="password1" minlength="8" maxlength="24" required>
-    </p>
-    <p>
-      Confirm password: <br>
-      <input type="password" name="password2" minlength="8" maxlength="24" required>
-    </p>
-    <input type="submit" value="Register">
-  </form>
-</body>
-
-</html>
+{% block content %}
+<div class="register-container">
+<h2>Register</h2>
+{% if message %}
+  <p id="message" class="{{ message_type }}">{{ message }}</p>
+{% endif %}
+<form action="{{ url_for('create') }}" method="post">
+  <p>
+    Username: <br>
+    <input type="text" name="username" value="{{ username }}" minlength="3" maxlength="15" required>
+  </p>
+  <p>
+    Password: <br>
+    <input type="password" name="password1" minlength="8" maxlength="24" required>
+  </p>
+  <p>
+    Confirm password: <br>
+    <input type="password" name="password2" minlength="8" maxlength="24" required>
+  </p>
+  <input type="submit" value="Register">
+</form>
+</div>
+{% endblock %}
