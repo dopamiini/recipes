@@ -1,31 +1,24 @@
 {% extends "base.html" %}
-
 {% block title %}Edit comment{% endblock %}
-
 {% block content %}
-<div class="edit-comment-container">
-
+  <div class="edit-comment-container">
     <div class="edit-comment-header">
-        <h2>Edit comment</h2>
-        <p>Make changes to your comment below.</p>
+      <h2>Edit comment</h2>
+      <p>Make changes to your comment below.</p>
     </div>
-
-    <form action="{{ url_for('edit_comment', comment_id=comment.id) }}" method="POST">
-        <textarea
-            id="comment"
-            name="comment"
-            required
-            rows="4"
-            maxlength="200"
-        >{{ comment_text if comment_text is defined else comment.comment }}</textarea>
-
-        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-
-        <div class="edit-comment-actions">
-            <button type="submit" class="update-comment-button">Update comment</button>
-            <a href="{{ url_for('show_recipe', recipe_id=comment.recipe_id) }}" class="cancel-comment-link">Cancel</a>
-        </div>
+    <form action="{{ url_for('edit_comment', comment_id=comment.id) }}"
+          method="post">
+      <textarea id="comment"
+                name="comment"
+                required
+                rows="4"
+                maxlength="200">{{ comment_text if comment_text is defined else comment.comment }}</textarea>
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <div class="edit-comment-actions">
+        <button type="submit" class="update-comment-button">Update comment</button>
+        <a href="{{ url_for('show_recipe', recipe_id=comment.recipe_id) }}"
+           class="cancel-comment-link">Cancel</a>
+      </div>
     </form>
-
-</div>
+  </div>
 {% endblock %}

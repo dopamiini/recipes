@@ -1,56 +1,37 @@
 {% extends "base.html" %}
-
 {% block title %}{{ user.username }}'s page{% endblock %}
-
 {% block content %}
-
-<div class="user-page-container">
-
-  <div class="user-page-header">
-    <h2>{{ user.username }}</h2>
-    <p>
-      {{ recipes | count }} recipe{% if recipes | count != 1 %}s{% endif %}
-    </p>
-  </div>
-
-  {% if latest_recipe %}
-    <section class="latest-recipe-section">
-      <h3>Latest recipe</h3>
-
-      <p class="latest-recipe-title">
-        <a href="{{ url_for('show_recipe', recipe_id=latest_recipe.id) }}">
-          {{ latest_recipe.title }}
-        </a>
-      </p>
-
-      {% if latest_recipe.created_at %}
-        <p class="recipe-date">
-          Added: {{ latest_recipe.created_at[:16] | eu_datetime }}
+  <div class="user-page-container">
+    <div class="user-page-header">
+      <h2>{{ user.username }}</h2>
+      <p>{{ recipes | count }} recipe{% if recipes | count != 1 %}s{% endif %}</p>
+    </div>
+    {% if latest_recipe %}
+      <section class="latest-recipe-section">
+        <h3>Latest recipe</h3>
+        <p class="latest-recipe-title">
+          <a href="{{ url_for('show_recipe', recipe_id=latest_recipe.id) }}">{{ latest_recipe.title }}</a>
         </p>
+        {% if latest_recipe.created_at %}
+          <p class="recipe-date">Added: {{ latest_recipe.created_at[:16] | eu_datetime }}</p>
+        {% else %}
+          <p class="recipe-date">Added date unavailable</p>
+        {% endif %}
+      </section>
+    {% endif %}
+    <section class="user-recipes-section">
+      <h3>Recipes</h3>
+      {% if recipes %}
+        <ul class="user-recipe-list">
+          {% for recipe in recipes %}
+            <li>
+              <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a>
+            </li>
+          {% endfor %}
+        </ul>
       {% else %}
-        <p class="recipe-date">Added date unavailable</p>
+        <p>This user hasn't added any recipes yet.</p>
       {% endif %}
     </section>
-  {% endif %}
-
-  <section class="user-recipes-section">
-    <h3>Recipes</h3>
-
-    {% if recipes %}
-      <ul class="user-recipe-list">
-        {% for recipe in recipes %}
-          <li>
-            <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">
-              {{ recipe.title }}
-            </a>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p>This user hasn't added any recipes yet.</p>
-    {% endif %}
-  </section>
-
-</div>
-
+  </div>
 {% endblock %}

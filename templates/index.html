@@ -1,92 +1,69 @@
 {% extends "base.html" %}
-
 {% block title %}Recipes{% endblock %}
-
 {% block content %}
-
-<div class="recipe-toolbar">
-
-  <!-- Category filters on the left -->
-  <form action="{{ url_for('index') }}" method="get" id="category-form" class="category-form">
-    <input type="hidden" name="query" value="{{ query }}">
-
-    <div class="filters">
-      {% for group, values in categories.items() %}
-
-        {% set namespace = namespace(has_selection=false) %}
-
-        {% for selected in selected_categories %}
-          {% if selected.split(':')[0] == group %}
-            {% set namespace.has_selection = true %}
-          {% endif %}
-        {% endfor %}
-
-        <div class="category-row">
-          <span class="category-label">{{ group }}</span>
-
-          <div class="category-options">
-
-            <label class="category-chip">
-              <input
-                type="radio"
-                name="category_{{ group }}"
-                value="all"
-                {% if not namespace.has_selection %}checked{% endif %}
-                onchange="this.form.submit()">
-              <span>All</span>
-            </label>
-
-            {% for value in values %}
+  <div class="recipe-toolbar">
+    <form action="{{ url_for('index') }}"
+          method="get"
+          id="category-form"
+          class="category-form">
+      <input type="hidden" name="query" value="{{ query }}">
+      <div class="filters">
+        {% for group, values in categories.items() %}
+          {% set namespace = namespace(has_selection=false) %}
+          {% for selected in selected_categories %}
+            {% if selected.split(":")[0] == group %}
+              {% set namespace.has_selection = true %}
+            {% endif %}
+          {% endfor %}
+          <div class="category-row">
+            <span class="category-label">{{ group }}</span>
+            <div class="category-options">
               <label class="category-chip">
-                <input
-                  type="radio"
-                  name="category_{{ group }}"
-                  value="{{ group }}:{{ value }}"
-                  {% if (group ~ ':' ~ value) in selected_categories %}checked{% endif %}
-                  onchange="this.form.submit()">
-                <span>{{ value }}</span>
+                <input type="radio"
+                       name="category_{{ group }}"
+                       value="all"
+                       {% if not namespace.has_selection %}checked{% endif %}
+                       onchange="this.form.submit()">
+                <span>All</span>
               </label>
-            {% endfor %}
-
+              {% for value in values %}
+                <label class="category-chip">
+                  <input type="radio"
+                         name="category_{{ group }}"
+                         value="{{ group }}:{{ value }}"
+                         {% if (group ~ ':' ~ value) in selected_categories %}checked{% endif %}
+                         onchange="this.form.submit()">
+                  <span>{{ value }}</span>
+                </label>
+              {% endfor %}
+            </div>
           </div>
-        </div>
-
+        {% endfor %}
+      </div>
+    </form>
+    <form action="{{ url_for('index') }}" method="get" class="search-form">
+      <input type="text"
+             name="query"
+             placeholder="Search recipes..."
+             value="{{ query }}"
+             maxlength="50">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+  <hr>
+  {% if message %}
+    <p id="message" class="{{ message_type }}">{{ message }}</p>
+  {% endif %}
+  <h2>Recipes</h2>
+  {% if recipes %}
+    <ul>
+      {% for recipe in recipes %}
+        <li>
+          <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a>
+        </li>
       {% endfor %}
-    </div>
-  </form>
-
-  <!-- Search bar on the right -->
-  <form action="{{ url_for('index') }}" method="get" class="search-form">
-    <input
-      type="text"
-      name="query"
-      placeholder="Search recipes..."
-      value="{{ query }}"
-      maxlength="50">
-    <button type="submit">Search</button>
-  </form>
-
-</div>
-
-<hr>
-
-{% if message %}
-  <p id="message" class="{{ message_type }}">{{ message }}</p>
-{% endif %}
-
-<h2>Recipes</h2>
-
-{% if recipes %}
-  <ul>
-    {% for recipe in recipes %}
-      <li>
-        <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">
-          {{ recipe.title }}
-        </a>
-      </li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <p>No recipes found.</p>
-{% endif %}
+    </ul>
+  {% else %}
+    <p>No recipes found.</p>
+  {% endif %}
 {% endblock %}

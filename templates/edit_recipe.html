@@ -1,94 +1,53 @@
 {% extends "base.html" %}
-
 {% block title %}Edit recipe{% endblock %}
-
 {% block content %}
-
-<div class="recipe-form-container">
-
+  <div class="recipe-form-container">
     <div class="recipe-form-header">
-        <h2>Edit recipe</h2>
-        <p>Update your recipe details below.</p>
+      <h2>Edit recipe</h2>
+      <p>Update your recipe details below.</p>
     </div>
-
     {% if message %}
-        <p id="message" class="{{ message_type }}">{{ message }}</p>
+      <p id="message" class="{{ message_type }}">{{ message }}</p>
     {% endif %}
-
     <form action="{{ url_for('update_recipe') }}" method="post">
-
+      <p>
+        Name:
+        <input type="text"
+               name="title"
+               maxlength="50"
+               value="{{ recipe.title }}"
+               required>
+      </p>
+      <p>
+        Description:
+        <textarea name="description" rows="5" maxlength="80" required>{{ recipe.description }}</textarea>
+      </p>
+      <p>
+        Ingredients:
+        <textarea name="ingredients" rows="5" maxlength="500" required>{{ recipe.ingredients }}</textarea>
+      </p>
+      <p>
+        Instructions:
+        <textarea name="instructions" rows="7" maxlength="500" required>{{ recipe.instructions }}</textarea>
+      </p>
+      {% for group in all_categories %}
         <p>
-            Name:
-            <input
-                type="text"
-                name="title"
-                maxlength="50"
-                value="{{ recipe.title }}"
-                required
-            >
+          {{ group }}:
+          <select name="categories">
+            <option value="">Choose a category</option>
+            {% for option in all_categories[group] %}
+              <option value="{{ group }}:{{ option }}"
+                      {% if categories[group] == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
         </p>
-
-        <p>
-            Description:
-            <textarea
-                name="description"
-                rows="5"
-                maxlength="80"
-                required
-            >{{ recipe.description }}</textarea>
-        </p>
-
-        <p>
-            Ingredients:
-            <textarea
-                name="ingredients"
-                rows="5"
-                maxlength="500"
-                required
-            >{{ recipe.ingredients }}</textarea>
-        </p>
-
-        <p>
-            Instructions:
-            <textarea
-                name="instructions"
-                rows="7"
-                maxlength="500"
-                required
-            >{{ recipe.instructions }}</textarea>
-        </p>
-
-        {% for group in all_categories %}
-            <p>
-                {{ group }}:
-
-                <select name="categories">
-                    <option value="">Choose a category</option>
-
-                    {% for option in all_categories[group] %}
-                        <option
-                            value="{{ group }}:{{ option }}"
-                            {% if categories[group] == option %}selected{% endif %}
-                        >
-                            {{ option }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </p>
-        {% endfor %}
-
-        <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
-        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-
-        <input type="submit" value="Update recipe">
-
-        <p class="form-back-link">
-            <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">
-                Cancel and go back
-            </a>
-        </p>
-
+      {% endfor %}
+      <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <input type="submit" value="Update recipe">
+      <p class="form-back-link">
+        <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">Cancel and go back</a>
+      </p>
     </form>
-
-</div>
+  </div>
 {% endblock %}

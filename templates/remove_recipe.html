@@ -1,34 +1,22 @@
 {% extends "base.html" %}
-
 {% block title %}Remove recipe{% endblock %}
-
 {% block content %}
-
-<div class="remove-recipe-container">
-
+  <div class="remove-recipe-container">
     <div class="remove-recipe-header">
-        <h2>Remove recipe</h2>
-        <p>Are you sure you want to remove this recipe?</p>
+      <h2>Remove recipe</h2>
+      <p>Are you sure you want to remove this recipe?</p>
     </div>
-
     <div class="remove-recipe-card">
-        <h3>{{ recipe.title }}</h3>
-        <p>This action cannot be undone.</p>
+      <h3>{{ recipe.title }}</h3>
+      <p>This action cannot be undone.</p>
     </div>
-
-    <form action="{{ url_for('remove_recipe', recipe_id=recipe.id) }}" method="post">
-        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-
-        <div class="remove-recipe-actions">
-            <button type="submit" name="remove" value="Remove" class="danger-button">
-                Remove recipe
-            </button>
-
-            <button type="submit" name="back" value="Cancel" class="cancel-button">
-                Cancel
-            </button>
-        </div>
+    <form action="{{ url_for('remove_recipe', recipe_id=recipe.id) }}"
+          method="post">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <div class="remove-recipe-actions">
+        <button type="submit" name="remove" value="Remove" class="danger-button">Remove recipe</button>
+        <button type="submit" name="back" value="Cancel" class="cancel-button">Cancel</button>
+      </div>
     </form>
-
-</div>
+  </div>
 {% endblock %}

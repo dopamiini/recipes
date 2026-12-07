@@ -1,41 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-</head>
-<body>
-  <div class="container">
-  <header>
-    <h1><a href="{{ url_for('index') }}" class="banner">Feastly</a></h1>
-  </header>
-  <nav>
-  {% if session.username %}
-    <div class="user-profile">
-      <span class="user-avatar">
-        {{ session.username[0] | upper }}
-      </span>
-      <span class="username">{{ session.username }}</span>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+      {% block title %}{% endblock %}
+    </title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/main.css') }}">
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1><a href="{{ url_for('index') }}" class="banner">Feastly</a></h1>
+      </header>
+      <nav>
+        {% if session.username %}
+          <div class="user-profile">
+            <span class="user-avatar">{{ session.username[0] | upper }}</span>
+            <span class="username">{{ session.username }}</span>
+          </div>
+          <a href="{{ url_for('index') }}">Home</a>
+          <a href="{{ url_for('new_recipe') }}">Add Recipe</a>
+          <a href="{{ url_for('show_user', user_id=session.user_id) }}">My Page</a>
+          <form action="{{ url_for('logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+            <button type="submit" class="link-button">Logout</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('index') }}">Home</a>
+          <a href="{{ url_for('login') }}">Sign in</a>
+          <a href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+      </nav>
+      <hr>
+      <main>
+        {% block content %}{% endblock %}
+      </main>
     </div>
-    <a href="{{ url_for('index') }}">Home</a>
-    <a href="{{ url_for('new_recipe') }}">Add Recipe</a>
-    <a href="{{ url_for('show_user', user_id=session.user_id) }}">My Page</a>
-    <form action="{{ url_for('logout') }}" method="post">
-      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-      <button type="submit" class="link-button">Logout</button>
-    </form>
-  {% else %}
-    <a href="{{ url_for('index') }}">Home</a>
-    <a href="{{ url_for('login') }}">Sign in</a>
-    <a href="{{ url_for('register') }}">Register</a>
-  {% endif %}
-  </nav>
-  <hr>
-  <main>
-    {% block content %}{% endblock %}
-  </main>
-  </div>
-</body>
+  </body>
 </html>
