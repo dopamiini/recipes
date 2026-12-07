@@ -92,12 +92,13 @@ Pylint report will be added later. You can currently verify the pylint status of
 
 ## Comments
 The project currently covers Parts 1–17 of the video lectures. All requirements for the fourth interim submission should be implemented.
-- Recent updates:
-  - The corrections suggested in the feedback should be addressed. ✔️
-  - Categories for recipes were added. ✔️
-  - Ratings and comments for recipes were added. ✔️
+- Recent updates: 
+  - The recent corrections suggested in the feedback should be addressed. ✔️
+  - Major overhaul of the stylesheet. ✔️
+  - Refactored html by adding a base.html template and use jinja template inheritance. ✔️
 - TODO for next interim submission:
+  - Add recipe picture functionality.
+  - Add pagination, now that the html base tempalate was added. 
   - Refactor code to use flash() for messages.
-  - Refactor html by adding a base.html template and use jinja template inheritance.
-  - Decide on the html page styling and overall visual layout.
+  - Still need to decide on the html page styling and overall visual layout.
   - Look into and possibly expand CI checks with (pytest, coverage, bandit, pip-audit, html-validate, nu html checker).
