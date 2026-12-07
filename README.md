@@ -95,7 +95,7 @@ The project currently covers Parts 1–17 of the video lectures. All requirement
 - Recent updates: 
   - The recent corrections suggested in the feedback should be addressed. ✔️
   - Major overhaul of the stylesheet. ✔️
-  - Refactored html by adding a base.html template and use jinja template inheritance. ✔️
+  - Refactored html to use jinja template inheritance. ✔️
 - TODO for next interim submission:
   - Add recipe picture functionality.
   - Add pagination, now that the html base tempalate was added. 
