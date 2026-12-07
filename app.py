@@ -19,6 +19,7 @@ app.secret_key = config.SECRET_KEY
 
 @app.before_request
 def ensure_csrf_token():
+    """Generates a random token if one doesn't already exist in the session."""
     if "csrf_token" not in session:
         session["csrf_token"] = secrets.token_hex(16)
 
@@ -341,7 +342,7 @@ def register():
 def create():
     """Processes the registered information and handles account creation."""
     check_csrf()
-    
+
     username = request.form["username"].strip()
     password1 = request.form["password1"]
     password2 = request.form["password2"]
