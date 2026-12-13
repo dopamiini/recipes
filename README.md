@@ -73,7 +73,7 @@ These requirements are implemented and functional.
 - Registered users can comment and rate other recipes.
   - Recipes show user comments. Each user can add multiple comments to each recipe.
   - Recipes show the average rating score. Each user can only rate a single recipe once.
-- The app has pagination and indexes.
+- The app uses pagination and indexes.
 
 ## Data Entities
 The primary entity is a **recipe**, and the secondary entities are **comments** and **ratings** associated with a recipe.
