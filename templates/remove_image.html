@@ -8,7 +8,8 @@
     </div>
     <div class="remove-recipe-card">
       <img src="{{ url_for('recipe_image', recipe_id=recipe.id) }}"
-           alt="{{ recipe.title }}" class="recipe-image">
+           alt="{{ recipe.title }}"
+           class="recipe-image">
       <p>This action cannot be undone.</p>
     </div>
     <form action="{{ url_for('remove_image', recipe_id=recipe.id) }}"

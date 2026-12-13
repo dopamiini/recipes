@@ -71,18 +71,14 @@
           </a>
           <div class="recipe-info">
             <h3 class="recipe-title">
-              <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">
-                {{ recipe.title }}
-              </a>
+              <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a>
             </h3>
             <p class="recipe-author">
               By
-              <a href="{{ url_for('show_user', user_id=recipe.user_id) }}">
-                {{ recipe.author }}
-              </a>
+              <a href="{{ url_for('show_user', user_id=recipe.user_id) }}">{{ recipe.author }}</a>
             </p>
             <div class="recipe-rating">
-              {% if recipe.rating_count > 0 %} 
+              {% if recipe.rating_count > 0 %}
                 <span class="rating-star">★</span>
                 {{ "%.1f"|format(recipe.avg_rating) }}
                 ({{ recipe.rating_count }}
@@ -91,9 +87,7 @@
                 No ratings yet
               {% endif %}
             </div>
-            <p class="recipe-description">
-              {{ recipe.description }}
-            </p>
+            <p class="recipe-description">{{ recipe.description }}</p>
           </div>
         </li>
       {% endfor %}
@@ -101,15 +95,11 @@
     {% if page_count > 1 %}
       <p class="pagination">
         {% if page > 1 %}
-          <a href="{{ url_for('index', page=page-1, **request.args.to_dict(flat=False)) }}">
-            &lt;&lt;
-          </a>
+          <a href="{{ url_for('index', page=page-1, **request.args.to_dict(flat=False)) }}">&lt;&lt;</a>
         {% endif %}
         Page {{ page }}/{{ page_count }}
         {% if page < page_count %}
-          <a href="{{ url_for('index', page=page+1, **request.args.to_dict(flat=False)) }}">
-            &gt;&gt;
-          </a>
+          <a href="{{ url_for('index', page=page+1, **request.args.to_dict(flat=False)) }}">&gt;&gt;</a>
         {% endif %}
       </p>
     {% endif %}

@@ -15,7 +15,8 @@
                 name="comment"
                 required
                 rows="4"
-                maxlength="200" title="Maximum 200 characters">{{ comment_text if comment_text is defined else comment.comment }}</textarea>
+                maxlength="200"
+                title="Maximum 200 characters">{{ comment_text if comment_text is defined else comment.comment }}</textarea>
       <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
       <div class="edit-comment-actions">
         <button type="submit" class="update-comment-button">Update comment</button>

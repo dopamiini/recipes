@@ -4,11 +4,11 @@
   <div class="all-comments-container">
     <div class="all-comments-header">
       <div>
-      <h2>Comments for {{ recipe.title }}</h2>
-      <p>{{ comment_count }} comment{% if comments|length != 1 %}s{% endif %}</p>
+        <h2>Comments for {{ recipe.title }}</h2>
+        <p>{{ comment_count }} comment{% if comments|length != 1 %}s{% endif %}</p>
       </div>
-    
-    <a class="comments-back-link" href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">Back</a>
+      <a class="comments-back-link"
+         href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">Back</a>
     </div>
     <section class="all-comments-list">
       {% for comment in comments %}

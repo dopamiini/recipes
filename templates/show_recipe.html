@@ -6,14 +6,11 @@
       {% if message %}
         <p id="message" class="{{ message_type }}">{{ message }}</p>
       {% endif %}
-
       <h2>{{ recipe.title }}</h2>
-
       <p class="recipe-author">
         Created by
         <a href="{{ url_for('show_user', user_id=recipe.user_id) }}">{{ recipe.username }}</a>
       </p>
-
       <p class="recipe-rating">
         Average rating:
         {% if rating_count %}
@@ -25,60 +22,54 @@
         {% endif %}
       </p>
     </div>
-
-  <!-- Recipe image -->
-<div class="recipe-image-section">
-  <div class="recipe-image-container">
-    {% if has_image %}
-      <img src="{{ url_for('recipe_image', recipe_id=recipe.id) }}"
-           alt="{{ recipe.title }}"
-           class="recipe-detail-image">
-    {% else %}
-      <img src="{{ url_for('static', filename='images/default.png') }}"
-           alt="{{ recipe.title }}"
-           class="recipe-detail-image">
-    {% endif %}
-  </div>
-
-  {% if session.user_id == recipe.user_id %}
-    <div class="recipe-image-actions">
-      <form action="{{ url_for('upload_image', recipe_id=recipe.id) }}"
-            method="POST"
-            enctype="multipart/form-data"
-            class="upload-image-form">
-
-        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-
-        <label for="recipe_image">
-          {% if has_image %}
-            Update image
-          {% else %}
-            Add image
-          {% endif %}
-        </label>
-        <div class="upload-image-controls">
-        <input type="file" id="recipe_image" name="image"
-               accept="image/png" required>
-
-        <button type="submit">Upload</button>
+    <div class="recipe-image-section">
+      <div class="recipe-image-container">
         {% if has_image %}
-        <a href="{{ url_for('remove_image', recipe_id=recipe.id) }}"
-           class="image-action-button">Delete</a>
+          <img src="{{ url_for('recipe_image', recipe_id=recipe.id) }}"
+               alt="{{ recipe.title }}"
+               class="recipe-detail-image">
+        {% else %}
+          <img src="{{ url_for('static', filename='images/default.png') }}"
+               alt="{{ recipe.title }}"
+               class="recipe-detail-image">
         {% endif %}
-        </div>
-      </form>
-      <div class="recipe-actions">
+      </div>
+      {% if session.user_id == recipe.user_id %}
+        <div class="recipe-image-actions">
+          <form action="{{ url_for('upload_image', recipe_id=recipe.id) }}"
+                method="post"
+                enctype="multipart/form-data"
+                class="upload-image-form">
+            <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+            <label for="recipe_image">
+              {% if has_image %}
+                Update image
+              {% else %}
+                Add image
+              {% endif %}
+            </label>
+            <div class="upload-image-controls">
+              <input type="file"
+                     id="recipe_image"
+                     name="image"
+                     accept="image/png"
+                     required>
+              <button type="submit">Upload</button>
+              {% if has_image %}
+                <a href="{{ url_for('remove_image', recipe_id=recipe.id) }}"
+                   class="image-action-button">Delete</a>
+              {% endif %}
+            </div>
+          </form>
+          <div class="recipe-actions">
             <a href="{{ url_for('edit_recipe', recipe_id=recipe.id) }}"
                class="edit-button">Edit recipe</a>
-
             <a href="{{ url_for('remove_recipe', recipe_id=recipe.id) }}"
                class="danger-button">Remove recipe</a>
+          </div>
         </div>
+      {% endif %}
     </div>
-  {% endif %}
-</div>
-
-    <!-- Recipe categories -->
     {% if categories %}
       <section class="recipe-section">
         <h3>Categories</h3>
@@ -89,36 +80,28 @@
         </div>
       </section>
     {% endif %}
-
-    <!-- Recipe description, ingredients and instructions -->
     <div class="recipe-content">
       <section class="recipe-section">
         <h3>Description</h3>
         <p>{{ recipe.description }}</p>
       </section>
-
       <section class="recipe-section">
         <h3>Ingredients</h3>
         <p>{{ recipe.ingredients }}</p>
       </section>
-
       <section class="recipe-section">
         <h3>Instructions</h3>
         <p>{{ recipe.instructions }}</p>
       </section>
     </div>
-
-    <!-- Rating section -->
     <section class="rating-section">
       {% if session.user_id %}
         {% if user_rating %}
           <h3>Your rating</h3>
-
           <div class="rating-actions">
             <form action="{{ url_for('edit_rating') }}" method="post">
               <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
               <input type="hidden" name="rating_id" value="{{ user_rating.id }}">
-
               <label for="edit_rating">Change your rating:</label>
               <select id="edit_rating" name="rating" required>
                 {% for score in range(1, 6) %}
@@ -127,24 +110,19 @@
                   </option>
                 {% endfor %}
               </select>
-
               <button type="submit">Update rating</button>
             </form>
-
             <form action="{{ url_for('remove_rating') }}" method="post">
               <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
               <input type="hidden" name="rating_id" value="{{ user_rating.id }}">
               <button type="submit" class="danger-button">Remove rating</button>
             </form>
           </div>
-
         {% else %}
           <h3>Rate this recipe</h3>
-
           <form action="{{ url_for('create_rating') }}" method="post">
             <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
             <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
-
             <div class="rating-actions">
               <label for="rating">Choose a score:</label>
               <select id="rating" name="rating" required>
@@ -153,7 +131,6 @@
                   <option value="{{ score }}">{{ score }} star{% if score != 1 %}s{% endif %}</option>
                 {% endfor %}
               </select>
-
               <button type="submit">Rate recipe</button>
             </div>
           </form>
@@ -163,27 +140,21 @@
         <p>You need a registered account to rate this recipe.</p>
       {% endif %}
     </section>
-
     <section class="comments-section">
       <h3>Comments ({{ comment_count }})</h3>
-
       {% if comments %}
         <p class="view-all-comments">
-          <a href="{{ url_for('show_comments', recipe_id=recipe.id) }}" class="view-comments-button">
-            View all comments
-          </a>
+          <a href="{{ url_for('show_comments', recipe_id=recipe.id) }}"
+             class="view-comments-button">View all comments</a>
         </p>
         <br>
         <p class="latest-comment-label">Latest comment</p>
-
         <div class="comment">
           <div class="all-comment-header">
             <strong>{{ comments.username }}</strong>
             <small>{{ comments.created_at[:16] | eu_datetime }}</small>
           </div>
-
           <p class="all-comment-text">{{ comments.comment }}</p>
-
           {% if session.user_id == comments.user_id %}
             <div class="comment-actions">
               <a href="{{ url_for('edit_comment', comment_id=comments.id) }}">Edit</a>
@@ -194,15 +165,17 @@
       {% else %}
         <p>No comments yet. Be the first to comment!</p>
       {% endif %}
-
       <h3>Add a comment</h3>
-
       {% if session.user_id %}
         <form action="{{ url_for('create_comment') }}" method="post">
           <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
           <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
-          <textarea id="comment" name="comment" rows="3" maxlength="200"
-                    title="Maximum 200 characters" required></textarea>
+          <textarea id="comment"
+                    name="comment"
+                    rows="3"
+                    maxlength="200"
+                    title="Maximum 200 characters"
+                    required></textarea>
           <button type="submit">Add comment</button>
         </form>
       {% else %}
