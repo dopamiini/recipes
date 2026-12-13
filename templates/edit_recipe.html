@@ -3,9 +3,13 @@
 {% block content %}
   <div class="recipe-form-container">
     <div class="recipe-form-header">
+      <div>
       <h2>Edit recipe</h2>
       <p>Update your recipe details below.</p>
-    </div>
+      </div>
+      <a class="comments-back-link"
+     href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">Back</a>
+</div>
     {% if message %}
       <p id="message" class="{{ message_type }}">{{ message }}</p>
     {% endif %}
@@ -46,9 +50,6 @@
       <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
       <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
       <input type="submit" value="Update recipe">
-      <p class="form-back-link">
-        <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">Cancel and go back</a>
-      </p>
     </form>
   </div>
 {% endblock %}

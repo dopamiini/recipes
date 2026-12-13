@@ -1,6 +1,16 @@
 """Helper functions for recipe-related database operations."""
 import db
 
+RATING_JOIN = """
+    LEFT JOIN (
+        SELECT recipe_id,
+               AVG(rating) AS avg_rating,
+               COUNT(id) AS rating_count
+        FROM ratings
+        GROUP BY recipe_id
+    ) AS rs ON rs.recipe_id = r.id
+"""
+
 
 def get_all_categories():
     """Retrieves categories into dict. Used to display available category values."""
@@ -61,11 +71,16 @@ def add_recipe(user_id, form, categories):
 
 
 def get_recipes_paginated(page, page_size):
-    """Retrieves paginated recipes."""
-    sql = """SELECT id, user_id, title
-             FROM recipes
-             ORDER BY id ASC
-             LIMIT ? OFFSET ?"""
+    """Retrieves paginated recipes with author and rating information."""
+    sql = ("""SELECT r.id, r.user_id, r.title, r.description, r.image, u.username AS author,
+              COALESCE(rs.rating_count, 0) AS rating_count,
+              COALESCE(rs.avg_rating, 0) AS avg_rating
+              FROM recipes AS r
+              JOIN users AS u ON u.id = r.user_id"""
+              + RATING_JOIN
+              + """ORDER BY r.id DESC LIMIT ? OFFSET ?"""
+    )
+
     offset = page_size * (page - 1)
     return db.query(sql, [page_size, offset])
 
@@ -78,14 +93,20 @@ def count_recipes():
 
 
 def find_recipes_paginated(query, page, page_size):
-    """Retrieves paginated search results."""
-    sql = """SELECT id, title
-             FROM recipes
-             WHERE title LIKE ? OR description LIKE ?
-             ORDER BY id ASC
-             LIMIT ? OFFSET ?"""
+    """Retrieves paginated search results with author and rating information."""
+    sql = ("""SELECT r.id, r.user_id, r.title, r.description, r.image, u.username AS author,
+              COALESCE(rs.rating_count, 0) AS rating_count,
+              COALESCE(rs.avg_rating, 0) AS avg_rating
+              FROM recipes AS r
+              JOIN users AS u ON u.id = r.user_id""" 
+              + RATING_JOIN 
+              + """WHERE r.title LIKE ? OR r.description LIKE ? 
+              ORDER BY r.id DESC LIMIT ? OFFSET ?"""
+    )
+
     offset = page_size * (page - 1)
     search = "%" + query + "%"
+
     return db.query(sql, [search, search, page_size, offset])
 
 
@@ -106,35 +127,43 @@ def find_recipes_by_categories_paginated(
 
     for category_type, value in selected_categories:
         conditions.append(
-            "(categories.category_type = ? AND categories.value = ?)"
+            "(c.category_type = ? AND c.value = ?)"
         )
         params.extend([category_type, value])
 
-    sql = """
-        SELECT recipes.id, recipes.title
-        FROM recipes
-        JOIN recipe_categories
-            ON recipes.id = recipe_categories.recipe_id
-        JOIN categories
-            ON recipe_categories.category_id = categories.id
-        WHERE (""" + " OR ".join(conditions) + ")"
+    sql = ("""SELECT r.id, r.user_id, r.title, r.description, r.image, u.username AS author,
+              COALESCE(rs.rating_count, 0) AS rating_count,
+              COALESCE(rs.avg_rating, 0) AS avg_rating
+              FROM recipes AS r
+              JOIN users AS u ON u.id = r.user_id""" 
+              + RATING_JOIN 
+              + """
+              WHERE r.id IN (
+                  SELECT rc.recipe_id
+                  FROM recipe_categories AS rc
+                  JOIN categories AS c ON c.id = rc.category_id
+                  WHERE """ 
+              + " OR ".join(conditions) 
+              + """
+                  GROUP BY rc.recipe_id
+                  HAVING COUNT(DISTINCT c.id) = ?
+        )"""
+    )
+
+    params.append(len(selected_categories))
 
     if query:
         sql += """
-            AND (
-                recipes.title LIKE ?
-                OR recipes.description LIKE ?
-            )"""
+            AND (r.title LIKE ? OR r.description LIKE ?)
+        """
         params.extend(["%" + query + "%", "%" + query + "%"])
 
     sql += """
-        GROUP BY recipes.id, recipes.title
-        HAVING COUNT(DISTINCT categories.id) = ?
-        ORDER BY recipes.id ASC
-        LIMIT ? OFFSET ?"""
+        ORDER BY r.id DESC
+        LIMIT ? OFFSET ?
+    """
 
     params.extend([
-        len(selected_categories),
         page_size,
         page_size * (page - 1)
     ])
@@ -196,7 +225,8 @@ def get_recipe(recipe_id):
                     recipes.title,
                     recipes.description,
                     recipes.ingredients,
-                    recipes.instructions
+                    recipes.instructions,
+                    recipes.image
              FROM recipes, users
              WHERE recipes.user_id = users.id AND 
                    recipes.id = ?"""
@@ -389,3 +419,32 @@ def remove_comment(comment_id, user_id):
     sql = """DELETE FROM comments
              WHERE id = ? AND user_id = ?"""
     db.execute(sql, [comment_id, user_id])
+
+
+def get_recipes_with_ratings():
+    """Retrieves recipes with their owner and rating information."""
+    sql = """SELECT r.title, r.description, r.image, u.username AS author,
+             COALESCE(rs.rating_count, 0) AS rating_count,
+             COALESCE(rs.avg_rating, 0) AS avg_rating
+             FROM recipes AS r
+             JOIN users AS u ON u.id = r.user_id
+             LEFT JOIN (
+                 SELECT recipe_id, AVG(rating) AS avg_rating,
+                        COUNT(id) AS rating_count
+                 FROM ratings
+                 GROUP BY recipe_id
+             ) AS rs ON rs.recipe_id = r.id
+             ORDER BY r.id DESC"""
+    return db.query(sql)
+
+
+def save_image(recipe_id, image_data):
+    """Saves an image to a recipe."""
+    sql = "UPDATE recipes SET image = ? WHERE id = ?"
+    db.execute(sql, [image_data, recipe_id])
+
+
+def remove_image(recipe_id):
+    """Removes the image belonging to a recipe."""
+    sql = "UPDATE recipes SET image = NULL WHERE id = ?"
+    db.execute(sql, [recipe_id])

@@ -19,6 +19,8 @@ import users
 app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
 
+MAX_IMAGE_SIZE = 5 * 1024 * 1024
+
 @app.before_request
 def ensure_csrf_token():
     """Generates a random token if one doesn't already exist in the session."""
@@ -44,6 +46,17 @@ def get_flash_messages():
     message_type = session.pop("message_type", None)
 
     return message, message_type
+
+
+def is_valid_png(data):
+    """Basic check if data appears to be valid PNG image and within size limit."""
+    if not data or len(data) > MAX_IMAGE_SIZE:
+        return False
+
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return False
+
+    return True
 
 
 def validate_recipe_fields(title, description, ingredients, instructions):
@@ -217,6 +230,7 @@ def index(page=1):
         message_type=message_type,
         query=query,
         recipes=paginated_recipes,
+        total_recipes=total_recipes,
         categories=categories,
         selected_categories=[
             f"{category_type}:{value}"
@@ -239,7 +253,7 @@ def show_recipe(recipe_id):
 
     categories = recipes.get_categories(recipe_id)
     comments = recipes.get_latest_comment(recipe_id)
-    comment_count = comment_count = recipes.count_comments(recipe_id)
+    comment_count = recipes.count_comments(recipe_id)
     ratings = recipes.get_ratings(recipe_id)
     average_rating, rating_count = recipes.get_rating(recipe_id)
 
@@ -248,6 +262,8 @@ def show_recipe(recipe_id):
         user_rating = recipes.get_user_rating(
             recipe_id, session["user_id"]
         )
+
+    has_image = recipe["image"] is not None
 
     return render_template(
         "show_recipe.html",
@@ -261,6 +277,7 @@ def show_recipe(recipe_id):
         average_rating=average_rating,
         rating_count=rating_count,
         user_rating=user_rating,
+        has_image=has_image,
     )
 
 
@@ -269,6 +286,7 @@ def show_recipe(recipe_id):
 def show_comments(recipe_id, page=1):
     """Displays comments for a recipe."""
     recipe = recipes.get_recipe(recipe_id)
+    comment_count = recipes.count_comments(recipe_id)
 
     if not recipe:
         abort(404)
@@ -290,6 +308,7 @@ def show_comments(recipe_id, page=1):
         "show_comments.html",
         recipe=recipe,
         comments=comments,
+        comment_count=comment_count,
         page=page,
         page_count=page_count,
     )
@@ -662,6 +681,9 @@ def create_comment():
 
     recipes.add_comment(recipe_id, user_id, comment)
 
+    session["message"] = "Comment added successfully."
+    session["message_type"] = "success"
+
     return redirect("/recipe/" + str(recipe_id))
 
 
@@ -746,10 +768,12 @@ def remove_comment(comment_id):
 
     if "remove" in request.form:
         recipes.remove_comment(comment_id, session["user_id"])
-        print("Redirecting to:", "/recipe/" + str(comment["recipe_id"]))
+
+        session["message"] = "Comment removed successfully."
+        session["message_type"] = "success"
+
         return redirect("/recipe/" + str(comment["recipe_id"]))
 
-    print("Redirecting to:", "/recipe/" + str(comment["recipe_id"]))
     return redirect("/recipe/" + str(comment["recipe_id"]))
 
 
@@ -822,6 +846,9 @@ def edit_rating():
 
     recipes.update_rating(rating_id, user_id, rating)
 
+    session["message"] = "Rating updated successfully."
+    session["message_type"] = "success"
+
     return redirect("/recipe/" + str(recipe_id))
 
 
@@ -851,3 +878,75 @@ def remove_rating():
     recipes.remove_rating(rating_id, user_id)
 
     return redirect("/recipe/" + str(recipe_id))
+
+@app.route("/upload_image/<int:recipe_id>", methods=["POST"])
+def upload_image(recipe_id):
+    """Checks user can upload image to specific recipe and if image file has been chosen."""
+    require_login()
+    check_csrf()
+
+    recipe = recipes.get_recipe(recipe_id)
+    if not recipe:
+        abort(404)
+
+    if recipe["user_id"] != session["user_id"]:
+        abort(403)
+
+    uploaded_file = request.files.get("image")
+
+    if uploaded_file is None or not uploaded_file.filename:
+        session["message"] = "Please select a PNG image."
+        session["message_type"] = "error"
+        return redirect("/recipe/" + str(recipe_id))
+
+    image_data = uploaded_file.stream.read(MAX_IMAGE_SIZE + 1)
+
+    if not is_valid_png(image_data):
+        session["message"] = "Invalid PNG image or image exceeds 5 MB."
+        session["message_type"] = "error"
+        return redirect("/recipe/" + str(recipe_id))
+
+    recipes.save_image(recipe_id, image_data)
+
+    session["message"] = "Image uploaded successfully!"
+    session["message_type"] = "success"
+
+    return redirect("/recipe/" + str(recipe_id))
+
+
+@app.route("/remove_image/<int:recipe_id>", methods=["GET", "POST"])
+def remove_image(recipe_id):
+    """Handles removing an image from a specific recipe if the user owns the recipe."""
+    require_login()
+
+    recipe = recipes.get_recipe(recipe_id)
+
+    if not recipe:
+        abort(404)
+
+    if recipe["user_id"] != session.get("user_id"):
+        abort(403)
+
+    if request.method == "POST":
+        check_csrf()
+
+        if request.form.get("remove") == "Remove":
+            recipes.remove_image(recipe_id)
+
+            session["message"] = "Recipe image removed successfully!"
+            session["message_type"] = "success"
+
+        return redirect("/recipe/" + str(recipe_id))
+
+    return render_template("remove_image.html", recipe=recipe)
+
+
+@app.route("/recipe_image/<int:recipe_id>")
+def recipe_image(recipe_id):
+    """Displays image linked to a specific recipe."""
+    recipe = recipes.get_recipe(recipe_id)
+
+    if not recipe or recipe["image"] is None:
+        abort(404)
+
+    return recipe["image"], 200, {"Content-Type": "image/png"}

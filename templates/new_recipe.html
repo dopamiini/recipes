@@ -2,7 +2,7 @@
 {% block title %}New recipe{% endblock %}
 {% block content %}
   <div class="recipe-form-container">
-    <div class="recipe-form-header">
+    <div class="new-recipe-header">
       <h2>New recipe</h2>
       <p>Add your recipe details below.</p>
     </div>
@@ -32,7 +32,7 @@
       </p>
       <div class="recipe-categories">
         {% for group in categories %}
-          <p>
+          <p class="category-field">
             <label class="form-label">{{ group }}:</label>
             <br>
             <select name="categories">

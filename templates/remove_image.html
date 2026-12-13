@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Remove recipe{% endblock %}
+{% block content %}
+  <div class="remove-recipe-container">
+    <div class="remove-recipe-header">
+      <h2>Remove Image</h2>
+      <p>Are you sure you want to remove this image?</p>
+    </div>
+    <div class="remove-recipe-card">
+      <img src="{{ url_for('recipe_image', recipe_id=recipe.id) }}"
+           alt="{{ recipe.title }}" class="recipe-image">
+      <p>This action cannot be undone.</p>
+    </div>
+    <form action="{{ url_for('remove_image', recipe_id=recipe.id) }}"
+          method="post">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <div class="remove-recipe-actions">
+        <button type="submit" name="remove" value="Remove" class="danger-button">Remove image</button>
+        <button type="submit" name="back" value="Cancel" class="cancel-button">Cancel</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

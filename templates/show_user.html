@@ -7,38 +7,101 @@
       <p>{{ total_recipes }} recipe{% if total_recipes != 1 %}s{% endif %}</p>
     </div>
     {% if latest_recipe %}
-      <section class="latest-recipe-section">
+
+<section class="latest-recipe-section">
+    <div class="latest-recipe-header">
         <h3>Latest recipe</h3>
-        <p class="latest-recipe-title">
-          <a href="{{ url_for('show_recipe', recipe_id=latest_recipe.id) }}">{{ latest_recipe.title }}</a>
-        </p>
-        {% if latest_recipe.created_at %}
-          <p class="recipe-date">Added: {{ latest_recipe.created_at[:16] | eu_datetime }}</p>
-        {% else %}
-          <p class="recipe-date">Added date unavailable</p>
-        {% endif %}
-      </section>
+        <span class="recipe-date">
+            {% if latest_recipe.created_at %}
+                Added: {{ latest_recipe.created_at[:16] | eu_datetime }}
+            {% else %}
+                Added date unavailable
+            {% endif %}
+        </span>
+    </div>
+
+    <p class="latest-recipe-title">
+        <a href="{{ url_for('show_recipe', recipe_id=latest_recipe.id) }}">
+            {{ latest_recipe.title }}
+        </a>
+    </p>
+</section>
+
+   
     {% endif %}
-    <h2>Recipes</h2>
-    {% if recipes %}
-      <ul>
+    
+<h2>Recipes ({{ total_recipes }})</h2>
+
+{% if recipes %}
+    <ul class="recipe-list">
         {% for recipe in recipes %}
-          <li><a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a></li>
+            <li class="recipe-card">
+                <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">
+                    {% if recipe.image %}
+                        <img src="{{ url_for('recipe_image', recipe_id=recipe.id) }}"
+                             alt="Photo of {{ recipe.title }}"
+                             class="recipe-image">
+                    {% else %}
+                        <img src="{{ url_for('static', filename='images/default.png') }}"
+                             alt="Default recipe image"
+                             class="recipe-image">
+                    {% endif %}
+                </a>
+
+                <div class="recipe-info">
+                    <h3 class="recipe-title">
+                        <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">
+                            {{ recipe.title }}
+                        </a>
+                    </h3>
+
+                  <p class="recipe-author">
+  By
+  <a href="{{ url_for('show_user', user_id=user.id) }}">
+    {{ user.username }}
+  </a>
+</p>
+
+                    <div class="recipe-rating">
+                        {% if recipe.rating_count > 0 %}
+                            <span class="rating-star">★</span>
+                            {{ "%.1f"|format(recipe.avg_rating) }}
+                            ({{ recipe.rating_count }}
+                            {{ "rating" if recipe.rating_count == 1 else "ratings" }})
+                        {% else %}
+                            No ratings yet
+                        {% endif %}
+                    </div>
+
+                    <p class="recipe-description">
+                        {{ recipe.description }}
+                    </p>
+                </div>
+            </li>
         {% endfor %}
-      </ul>
-      {% if page_count > 1 %}
+    </ul>
+
+    {% if page_count > 1 %}
         <p class="pagination">
-          {% if page > 1 %}
-            <a href="{{ url_for('show_user', user_id=user.id, page=page-1) }}">&lt;&lt;</a>
-          {% endif %}
-          Page {{ page }}/{{ page_count }}
-          {% if page < page_count %}
-            <a href="{{ url_for('show_user', user_id=user.id, page=page+1) }}">&gt;&gt;</a>
-          {% endif %}
+            {% if page > 1 %}
+                <a href="{{ url_for('show_user', user_id=user.id, page=page-1) }}">
+                    &lt;&lt;
+                </a>
+            {% endif %}
+
+            Page {{ page }}/{{ page_count }}
+
+            {% if page < page_count %}
+                <a href="{{ url_for('show_user', user_id=user.id, page=page+1) }}">
+                    &gt;&gt;
+                </a>
+            {% endif %}
         </p>
-      {% endif %}
-    {% else %}
-      <p>This user hasn't added any recipes yet.</p>
     {% endif %}
+
+{% else %}
+    <p>This user hasn't added any recipes yet.</p>
+{% endif %}
+
   </div>
 {% endblock %}

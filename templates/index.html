@@ -6,7 +6,6 @@
           method="get"
           id="category-form"
           class="category-form">
-      <input type="hidden" name="query" value="{{ query }}">
       <div class="filters">
         {% for group, values in categories.items() %}
           {% set namespace = namespace(has_selection=false) %}
@@ -39,40 +38,82 @@
           </div>
         {% endfor %}
       </div>
-    </form>
-    <form action="{{ url_for('index') }}" method="get" class="search-form">
-      <input type="search"
-             name="query"
-             placeholder="Search recipes..."
-             value="{{ query }}"
-             maxlength="80" 
-             title="Maximum 80 characters">
-      <button type="submit">Search</button>
+      <div class="search-form">
+        <input type="search"
+               name="query"
+               placeholder="Search recipes..."
+               value="{{ query }}"
+               maxlength="80"
+               title="Maximum 80 characters">
+        <button type="submit">Search</button>
+      </div>
     </form>
   </div>
   <hr>
   {% if message %}
     <p id="message" class="{{ message_type }}">{{ message }}</p>
   {% endif %}
-  <h2>Recipes</h2>
-    {% if recipes %}
-      <ul>
-        {% for recipe in recipes %}
-          <li><a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a></li>
-        {% endfor %}
-      </ul>
-      {% if page_count > 1 %}
-        <p class="pagination">
-          {% if page > 1 %}
-            <a href="{{ url_for('index', page=page-1, **request.args.to_dict(flat=False)) }}">&lt;&lt;</a>
-          {% endif %}
-          Page {{ page }}/{{ page_count }}
-          {% if page < page_count %}
-            <a href="{{ url_for('index', page=page+1, **request.args.to_dict(flat=False)) }}">&gt;&gt;</a>
-          {% endif %}
-        </p>
-      {% endif %}
-    {% else %}
-      <p>No recipes found.</p>
+  <h2>Recipes ({{ total_recipes }})</h2>
+  {% if recipes %}
+    <ul class="recipe-list">
+      {% for recipe in recipes %}
+        <li class="recipe-card">
+          <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">
+            {% if recipe.image %}
+              <img src="{{ url_for('recipe_image', recipe_id=recipe.id) }}"
+                   alt="Photo of {{ recipe.title }}"
+                   class="recipe-image">
+            {% else %}
+              <img src="{{ url_for('static', filename='images/default.png') }}"
+                   alt="Default recipe image"
+                   class="recipe-image">
+            {% endif %}
+          </a>
+          <div class="recipe-info">
+            <h3 class="recipe-title">
+              <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">
+                {{ recipe.title }}
+              </a>
+            </h3>
+            <p class="recipe-author">
+              By
+              <a href="{{ url_for('show_user', user_id=recipe.user_id) }}">
+                {{ recipe.author }}
+              </a>
+            </p>
+            <div class="recipe-rating">
+              {% if recipe.rating_count > 0 %} 
+                <span class="rating-star">★</span>
+                {{ "%.1f"|format(recipe.avg_rating) }}
+                ({{ recipe.rating_count }}
+                {{ "rating" if recipe.rating_count == 1 else "ratings" }})
+              {% else %}
+                No ratings yet
+              {% endif %}
+            </div>
+            <p class="recipe-description">
+              {{ recipe.description }}
+            </p>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if page_count > 1 %}
+      <p class="pagination">
+        {% if page > 1 %}
+          <a href="{{ url_for('index', page=page-1, **request.args.to_dict(flat=False)) }}">
+            &lt;&lt;
+          </a>
+        {% endif %}
+        Page {{ page }}/{{ page_count }}
+        {% if page < page_count %}
+          <a href="{{ url_for('index', page=page+1, **request.args.to_dict(flat=False)) }}">
+            &gt;&gt;
+          </a>
+        {% endif %}
+      </p>
     {% endif %}
+  {% else %}
+    <p>No recipes found.</p>
+  {% endif %}
 {% endblock %}
