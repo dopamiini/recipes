@@ -123,7 +123,7 @@ This displays a comparison of query execution times with and without the additio
 
 ## Pylint
 
-Pylint report will be added later. You can currently verify the pylint status of the code via the banner at the top of this page.
+Pylint passes with a perfect score, this can be verified via the banner at the top of this page.
 
 ## Comments
 - Look into and possibly expand CI checks with (pytest, coverage, bandit, pip-audit, html-validate, nu html checker).
