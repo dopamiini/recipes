@@ -50,3 +50,18 @@ CREATE TABLE IF NOT EXISTS ratings (
     FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+CREATE INDEX IF NOT EXISTS idx_recipes_user_id
+ON recipes(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_comments_recipe_id
+ON comments(recipe_id);
+
+CREATE INDEX IF NOT EXISTS idx_comments_user_id
+ON comments(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_ratings_user_id
+ON ratings(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_recipe_categories_category_id
+ON recipe_categories(category_id);
