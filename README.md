@@ -78,11 +78,6 @@ These requirements are implemented and functional.
 ## Data Entities
 The primary entity is a **recipe**, and the secondary entities are **comments** and **ratings** associated with a recipe.
 
-## Extended Functionality
-These are additional features that will be added.
-
-- Pagination
-
 ## Testing
 
 Testing documentation and test cases can be found in the file [testing.md](documents/testing.md).
