@@ -16,7 +16,6 @@
             {% endif %}
           {% endfor %}
           <div class="category-row">
-            <span class="category-label">{{ group }}</span>
             <div class="category-options">
               <label class="category-chip">
                 <input type="radio"
@@ -42,11 +41,12 @@
       </div>
     </form>
     <form action="{{ url_for('index') }}" method="get" class="search-form">
-      <input type="text"
+      <input type="search"
              name="query"
              placeholder="Search recipes..."
              value="{{ query }}"
-             maxlength="50">
+             maxlength="80" 
+             title="Maximum 80 characters">
       <button type="submit">Search</button>
     </form>
   </div>

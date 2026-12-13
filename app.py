@@ -47,8 +47,8 @@ def get_flash_messages():
 def validate_recipe_fields(title, description, ingredients, instructions):
     """Validate required recipe fields and their maximum lengths."""
     fields = [
-        (title, "Recipe title", 50),
-        (description, "Recipe description", 80),
+        (title, "Recipe title", 80),
+        (description, "Recipe description", 180),
         (ingredients, "Ingredients", 500),
         (instructions, "Recipe instructions", 500),
     ]
@@ -189,26 +189,6 @@ def index():
         recipes=results,
         categories=categories,
         selected_categories=selected_values,
-    )
-
-
-@app.route("/find_recipe")
-def find_recipe():
-    """Search form for recipes by search term."""
-    search = request.args.get("search", "").strip()
-
-    if len(search) > 50:
-        abort(400)
-
-    if search:
-        all_recipes = recipes.find_recipes(search)
-    else:
-        all_recipes = recipes.get_recipes()
-
-    return render_template(
-        "index.html",
-        recipes=all_recipes,
-        search=search
     )
 
 

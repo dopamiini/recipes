@@ -9,12 +9,12 @@
     <form action="{{ url_for('login') }}" method="post">
       <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
       <p>
-        Username:
+        <label class="form-label" for="username">Username:</label>
         <br>
         <input type="text" name="username" value="{{ username }}" required>
       </p>
       <p>
-        Password:
+        <label class="form-label" for="password">Password:</label>
         <br>
         <input type="password" name="password" required>
       </p>
