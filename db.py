@@ -2,6 +2,15 @@
 import sqlite3
 from flask import g
 
+RATING_JOIN = """
+LEFT JOIN (
+    SELECT recipe_id,
+           AVG(rating) AS avg_rating,
+           COUNT(id) AS rating_count
+    FROM ratings
+    GROUP BY recipe_id
+) AS rs ON rs.recipe_id = r.id
+"""
 
 def get_connection():
     """Create and configure connection to SQLite database."""

@@ -1,5 +1,6 @@
 """Database helpers for user management and authentication."""
 from werkzeug.security import check_password_hash, generate_password_hash
+from db import RATING_JOIN
 import db
 
 def get_user_id(user_id):
@@ -25,23 +26,19 @@ def get_recipes(user_id):
 
 def get_recipes_paginated(user_id, page, page_size):
     """Retrieves a user's recipes with rating information."""
-    sql = """SELECT r.id,
+    sql = ("""SELECT r.id,
                     r.title,
                     r.description,
                     r.image,
                     COALESCE(rs.rating_count, 0) AS rating_count,
                     COALESCE(rs.avg_rating, 0) AS avg_rating
-             FROM recipes AS r
-             LEFT JOIN (
-                 SELECT recipe_id,
-                        AVG(rating) AS avg_rating,
-                        COUNT(id) AS rating_count
-                 FROM ratings
-                 GROUP BY recipe_id
-             ) AS rs ON rs.recipe_id = r.id
+             FROM recipes AS r"""
+             + RATING_JOIN
+             + """
              WHERE r.user_id = ?
              ORDER BY r.id DESC
              LIMIT ? OFFSET ?"""
+    )
 
     offset = page_size * (page - 1)
     return db.query(sql, [user_id, page_size, offset])
