@@ -86,6 +86,16 @@ These are additional features that will be added.
 
 Testing documentation and test cases can be found in the file [testing.md](documents/testing.md).
 
+## Performance Comparison
+
+| Query | Without Indexes | With Indexes |
+|---|---:|---:|
+| User recipes | 6.310 ms | 0.221 ms |
+| Recipe comments | 9.212 ms | 0.243 ms |
+| User comments | 9.200 ms | 0.269 ms |
+| User ratings | 1.474 ms | 0.221 ms |
+| Category recipes | 3.007 ms | 2.141 ms |
+
 ## Pylint
 
 Pylint report will be added later. You can currently verify the pylint status of the code via the banner at the top of this page.
