@@ -9,23 +9,23 @@ DATABASE = "database.db"
 if os.path.exists(DATABASE):
     os.remove(DATABASE)
 
-connection = sqlite3.connect(DATABASE)
-connection.execute("PRAGMA foreign_keys = ON")
+db = sqlite3.connect(DATABASE)
+db.execute("PRAGMA foreign_keys = ON")
 
 with open("schema.sql", "r", encoding="utf-8") as file:
-    connection.executescript(file.read())
+    db.executescript(file.read())
 
 with open("init.sql", "r", encoding="utf-8") as file:
-    connection.executescript(file.read())
+    db.executescript(file.read())
 
 password_hash = generate_password_hash("12345678")
 
-connection.execute("""INSERT INTO users (username, password_hash)
+db.execute("""INSERT INTO users (username, password_hash)
                       VALUES (?, ?)""", ("Alice", password_hash))
 
 with open("seed_database.sql", "r", encoding="utf-8") as file:
-    connection.executescript(file.read())
+    db.executescript(file.read())
 
-connection.close()
+db.close()
 
 print("Database reset and initialized successfully.")

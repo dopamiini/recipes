@@ -22,6 +22,23 @@ def get_recipes(user_id):
     return db.query(sql, [user_id])
 
 
+def get_recipes_paginated(user_id, page, page_size):
+    """Retrieves a user's recipes for the requested page."""
+    sql = """SELECT id, title
+             FROM recipes
+             WHERE user_id = ?
+             ORDER BY id DESC
+             LIMIT ? OFFSET ?"""
+    offset = page_size * (page - 1)
+    return db.query(sql, [user_id, page_size, offset])
+
+
+def count_recipes(user_id):
+    """Counts the total number of recipes belonging to a user."""
+    sql = "SELECT COUNT(id) FROM recipes WHERE user_id = ?"
+    return db.query(sql, [user_id])[0][0]
+
+
 def create_user(username, password):
     """Tries to create a username with given password."""
     password_hash = generate_password_hash(password)

@@ -60,9 +60,131 @@ def add_recipe(user_id, form, categories):
         db.execute(sql, [recipe_id, category_id])
 
 
+def get_recipes_paginated(page, page_size):
+    """Retrieves paginated recipes."""
+    sql = """SELECT id, user_id, title
+             FROM recipes
+             ORDER BY id ASC
+             LIMIT ? OFFSET ?"""
+    offset = page_size * (page - 1)
+    return db.query(sql, [page_size, offset])
+
+
+def count_recipes():
+    """Counts all recipes."""
+    sql = """SELECT COUNT(id)
+             FROM recipes"""
+    return db.query(sql)[0][0]
+
+
+def find_recipes_paginated(query, page, page_size):
+    """Retrieves paginated search results."""
+    sql = """SELECT id, title
+             FROM recipes
+             WHERE title LIKE ? OR description LIKE ?
+             ORDER BY id ASC
+             LIMIT ? OFFSET ?"""
+    offset = page_size * (page - 1)
+    search = "%" + query + "%"
+    return db.query(sql, [search, search, page_size, offset])
+
+
+def count_found_recipes(query):
+    """Counts matching search results."""
+    sql = """SELECT COUNT(id)
+             FROM recipes
+             WHERE title LIKE ? OR description LIKE ?"""
+    search = "%" + query + "%"
+    return db.query(sql, [search, search])[0][0]
+
+
+def find_recipes_by_categories_paginated(
+        selected_categories, query, page, page_size):
+    """Retrieves paginated recipes matching selected categories."""
+    conditions = []
+    params = []
+
+    for category_type, value in selected_categories:
+        conditions.append(
+            "(categories.category_type = ? AND categories.value = ?)"
+        )
+        params.extend([category_type, value])
+
+    sql = """
+        SELECT recipes.id, recipes.title
+        FROM recipes
+        JOIN recipe_categories
+            ON recipes.id = recipe_categories.recipe_id
+        JOIN categories
+            ON recipe_categories.category_id = categories.id
+        WHERE (""" + " OR ".join(conditions) + ")"
+
+    if query:
+        sql += """
+            AND (
+                recipes.title LIKE ?
+                OR recipes.description LIKE ?
+            )"""
+        params.extend(["%" + query + "%", "%" + query + "%"])
+
+    sql += """
+        GROUP BY recipes.id, recipes.title
+        HAVING COUNT(DISTINCT categories.id) = ?
+        ORDER BY recipes.id ASC
+        LIMIT ? OFFSET ?"""
+
+    params.extend([
+        len(selected_categories),
+        page_size,
+        page_size * (page - 1)
+    ])
+
+    return db.query(sql, params)
+
+
+def count_recipes_by_categories(selected_categories, query=""):
+    """Counts recipes matching selected categories."""
+    conditions = []
+    params = []
+
+    for category_type, value in selected_categories:
+        conditions.append(
+            "(categories.category_type = ? AND categories.value = ?)"
+        )
+        params.extend([category_type, value])
+
+    sql = """
+        SELECT COUNT(*)
+        FROM (
+            SELECT recipes.id
+            FROM recipes
+            JOIN recipe_categories
+                ON recipes.id = recipe_categories.recipe_id
+            JOIN categories
+                ON recipe_categories.category_id = categories.id
+            WHERE (""" + " OR ".join(conditions) + ")"
+
+    if query:
+        sql += """
+            AND (
+                recipes.title LIKE ?
+                OR recipes.description LIKE ?
+            )"""
+        params.extend(["%" + query + "%", "%" + query + "%"])
+
+    sql += """
+        GROUP BY recipes.id
+        HAVING COUNT(DISTINCT categories.id) = ?
+        ) AS matching_recipes"""
+
+    params.append(len(selected_categories))
+
+    return db.query(sql, params)[0][0]
+
+
 def get_recipes():
     """Helper function for an empty search field."""
-    sql = "SELECT id, user_id, title FROM recipes ORDER BY id DESC"
+    sql = "SELECT id, user_id, title FROM recipes ORDER BY id ASC"
     return db.query(sql)
 
 
@@ -134,53 +256,6 @@ def remove_recipe(recipe_id):
     db.execute(sql, [recipe_id])
 
 
-def find_recipes(query):
-    """Helper function for search recipe when given search string."""
-    sql = """SELECT id, title
-             FROM recipes
-             WHERE title LIKE ? OR description LIKE ?
-             ORDER BY id DESC"""
-    return db.query(sql, ["%" + query + "%", "%" + query + "%"])
-
-
-def find_recipes_by_categories(selected_categories, query=""):
-    """Filtered search for recipes having selected categories."""
-    conditions = []
-    params = []
-
-    for category_type, value in selected_categories:
-        conditions.append(
-            "(categories.category_type = ? AND categories.value = ?)"
-        )
-        params.extend([category_type, value])
-
-    sql = """
-        SELECT recipes.id, recipes.title
-        FROM recipes
-        JOIN recipe_categories
-            ON recipes.id = recipe_categories.recipe_id
-        JOIN categories
-            ON recipe_categories.category_id = categories.id
-        WHERE (""" + " OR ".join(conditions) + ")"
-
-    if query:
-        sql += """
-            AND (
-                recipes.title LIKE ?
-                OR recipes.description LIKE ?
-            )"""
-        params.extend(["%" + query + "%", "%" + query + "%"])
-
-    sql += """
-        GROUP BY recipes.id, recipes.title
-        HAVING COUNT(DISTINCT categories.id) = ?
-        ORDER BY recipes.id DESC"""
-
-    params.append(len(selected_categories))
-
-    return db.query(sql, params)
-
-
 def get_rating(recipe_id):
     """Calculates avg. rating and total ratings for recipe, then rendered on show_recipe.html."""
     sql = """
@@ -244,8 +319,8 @@ def remove_rating(rating_id, user_id):
     db.execute(sql, [rating_id, user_id])
 
 
-def get_comments(recipe_id):
-    """Retrieves all user comments for a given recipe."""
+def get_comments(recipe_id, page, page_size):
+    """Retrieves paginated user comments for a given recipe."""
     sql = """SELECT comments.id,
                     comments.user_id,
                     comments.comment,
@@ -254,8 +329,35 @@ def get_comments(recipe_id):
              FROM comments
              JOIN users ON comments.user_id = users.id
              WHERE comments.recipe_id = ?
-             ORDER BY comments.id DESC"""
-    return db.query(sql, [recipe_id])
+             ORDER BY comments.id DESC
+             LIMIT ? OFFSET ?"""
+    limit = page_size
+    offset = page_size * (page - 1)
+    return db.query(sql, [recipe_id, limit, offset])
+
+
+def count_comments(recipe_id):
+    """Counts all comments for a given recipe."""
+    sql = """SELECT COUNT(id)
+             FROM comments
+             WHERE recipe_id = ?"""
+    return db.query(sql, [recipe_id])[0][0]
+
+
+def get_latest_comment(recipe_id):
+    """Retrieves the latest comment for a given recipe."""
+    sql = """SELECT comments.id,
+                    comments.user_id,
+                    comments.comment,
+                    comments.created_at,
+                    users.username
+             FROM comments
+             JOIN users ON comments.user_id = users.id
+             WHERE comments.recipe_id = ?
+             ORDER BY comments.id DESC
+             LIMIT 1"""
+    result = db.query(sql, [recipe_id])
+    return result[0] if result else None
 
 
 def get_comment_by_id(comment_id):

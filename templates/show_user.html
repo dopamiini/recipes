@@ -4,7 +4,7 @@
   <div class="user-page-container">
     <div class="user-page-header">
       <h2>{{ user.username }}</h2>
-      <p>{{ recipes | count }} recipe{% if recipes | count != 1 %}s{% endif %}</p>
+      <p>{{ total_recipes }} recipe{% if total_recipes != 1 %}s{% endif %}</p>
     </div>
     {% if latest_recipe %}
       <section class="latest-recipe-section">
@@ -19,19 +19,26 @@
         {% endif %}
       </section>
     {% endif %}
-    <section class="user-recipes-section">
-      <h3>Recipes</h3>
-      {% if recipes %}
-        <ul class="user-recipe-list">
-          {% for recipe in recipes %}
-            <li>
-              <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a>
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p>This user hasn't added any recipes yet.</p>
+    <h2>Recipes</h2>
+    {% if recipes %}
+      <ul>
+        {% for recipe in recipes %}
+          <li><a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a></li>
+        {% endfor %}
+      </ul>
+      {% if page_count > 1 %}
+        <p class="pagination">
+          {% if page > 1 %}
+            <a href="{{ url_for('show_user', user_id=user.id, page=page-1) }}">&lt;&lt;</a>
+          {% endif %}
+          Page {{ page }}/{{ page_count }}
+          {% if page < page_count %}
+            <a href="{{ url_for('show_user', user_id=user.id, page=page+1) }}">&gt;&gt;</a>
+          {% endif %}
+        </p>
       {% endif %}
-    </section>
+    {% else %}
+      <p>This user hasn't added any recipes yet.</p>
+    {% endif %}
   </div>
 {% endblock %}

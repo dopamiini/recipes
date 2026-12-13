@@ -1,4 +1,5 @@
 """ Main application module. """
+import math
 import secrets
 import sqlite3
 from datetime import datetime
@@ -9,6 +10,7 @@ from flask import (
     render_template,
     request,
     session,
+    url_for,
 )
 import config
 import recipes
@@ -140,20 +142,18 @@ def eu_datetime(value):
 
 
 @app.route("/")
-def index():
+@app.route("/<int:page>")
+def index(page=1):
     """Homepage displaying and searching recipes."""
 
     message, message_type = get_flash_messages()
-
     query = request.args.get("query", "").strip()
 
     if len(query) > 80:
         abort(400)
 
     categories = recipes.get_all_categories()
-
     selected_categories = []
-    selected_values = []
 
     for category_type, values in categories.items():
         entry = request.args.get(f"category_{category_type}", "all")
@@ -166,29 +166,64 @@ def index():
         if len(parts) != 2:
             abort(400)
 
-        entry_type, value = parts
-
-        if entry_type != category_type or value not in values:
+        if parts[0] != category_type or parts[1] not in values:
             abort(400)
 
-        selected_categories.append((category_type, value))
-        selected_values.append(entry)
+        selected_categories.append((parts[0], parts[1]))
+
+    page_size = 10
 
     if selected_categories:
-        results = recipes.find_recipes_by_categories(selected_categories, query)
+        total_recipes = recipes.count_recipes_by_categories(
+            selected_categories, query
+        )
+        paginated_recipes = recipes.find_recipes_by_categories_paginated(
+            selected_categories, query, page, page_size
+        )
+
     elif query:
-        results = recipes.find_recipes(query)
+        total_recipes = recipes.count_found_recipes(query)
+        paginated_recipes = recipes.find_recipes_paginated(
+            query, page, page_size
+        )
+
     else:
-        results = recipes.get_recipes()
+        total_recipes = recipes.count_recipes()
+        paginated_recipes = recipes.get_recipes_paginated(
+            page, page_size
+        )
+
+    page_count = max(math.ceil(total_recipes / page_size), 1)
+
+    pagination_args = {"query": query}
+
+    for category_type, value in selected_categories:
+        pagination_args[f"category_{category_type}"] = (
+            f"{category_type}:{value}"
+        )
+
+    if page < 1:
+        return redirect(url_for("index"))
+
+    if page > page_count:
+        return redirect(
+            url_for("index", page=page_count, **pagination_args)
+        )
+
 
     return render_template(
         "index.html",
         message=message,
         message_type=message_type,
         query=query,
-        recipes=results,
+        recipes=paginated_recipes,
         categories=categories,
-        selected_categories=selected_values,
+        selected_categories=[
+            f"{category_type}:{value}"
+            for category_type, value in selected_categories
+        ],
+        page=page,
+        page_count=page_count,
     )
 
 
@@ -203,7 +238,8 @@ def show_recipe(recipe_id):
     message, message_type = get_flash_messages()
 
     categories = recipes.get_categories(recipe_id)
-    comments = recipes.get_comments(recipe_id)
+    comments = recipes.get_latest_comment(recipe_id)
+    comment_count = comment_count = recipes.count_comments(recipe_id)
     ratings = recipes.get_ratings(recipe_id)
     average_rating, rating_count = recipes.get_rating(recipe_id)
 
@@ -220,6 +256,7 @@ def show_recipe(recipe_id):
         message_type=message_type,
         categories=categories,
         comments=comments,
+        comment_count=comment_count,
         ratings=ratings,
         average_rating=average_rating,
         rating_count=rating_count,
@@ -228,19 +265,33 @@ def show_recipe(recipe_id):
 
 
 @app.route("/recipe/<int:recipe_id>/comments")
-def show_comments(recipe_id):
+@app.route("/recipe/<int:recipe_id>/comments/<int:page>")
+def show_comments(recipe_id, page=1):
     """Displays comments for a recipe."""
     recipe = recipes.get_recipe(recipe_id)
 
     if not recipe:
         abort(404)
 
-    comments = recipes.get_comments(recipe_id)
+    page_size = 10
+    page_count = max(math.ceil(recipes.count_comments(recipe_id) / page_size), 1)
+
+    if page < 1:
+        return redirect(url_for("show_comments", recipe_id=recipe_id))
+
+    if page > page_count:
+        return redirect(
+            url_for("show_comments", recipe_id=recipe_id, page=page_count)
+        )
+    
+    comments = recipes.get_comments(recipe_id, page, page_size)
 
     return render_template(
         "show_comments.html",
         recipe=recipe,
         comments=comments,
+        page=page,
+        page_count=page_count,
     )
 
 
@@ -374,7 +425,8 @@ def create():
 
 
 @app.route("/user/<int:user_id>")
-def show_user(user_id):
+@app.route("/user/<int:user_id>/<int:page>")
+def show_user(user_id, page=1):
     """Displays user's profile page passing it to a template."""
     user = users.get_user_id(user_id)
 
@@ -382,13 +434,31 @@ def show_user(user_id):
         abort(404)
 
     latest_recipe = recipes.get_latest_recipe(user_id)
-    user_recipes = users.get_recipes(user_id)
+
+    page_size = 10
+    total_recipes = users.count_recipes(user_id)
+    page_count = max(math.ceil(total_recipes / page_size), 1)
+
+    if page < 1:
+        return redirect(url_for("show_user", user_id=user_id))
+
+    if page > page_count:
+        return redirect(
+            url_for("show_user", user_id=user_id, page=page_count)
+        )
+
+    paginated_recipes = users.get_recipes_paginated(
+        user_id, page, page_size
+    )
 
     return render_template(
         "show_user.html",
         user=user,
-        recipes=user_recipes,
+        recipes=paginated_recipes,
         latest_recipe=latest_recipe,
+        total_recipes=total_recipes,
+        page=page,
+        page_count=page_count,
     )
 
 
@@ -616,6 +686,9 @@ def edit_comment(comment_id):
 
     check_csrf()
 
+    if "back" in request.form:
+        return redirect("/recipe/" + str(comment["recipe_id"]))
+
     new_comment = request.form.get("comment", "").strip()
 
     if not new_comment:
@@ -625,6 +698,17 @@ def edit_comment(comment_id):
             "edit_comment.html",
             comment=comment,
             comment_text=new_comment,
+        )
+
+    if len(new_comment) > 200:
+        session["message"] = "Comment cannot exceed 200 characters."
+        session["message_type"] = "error"
+        return render_template(
+            "edit_comment.html",
+            comment=comment,
+            comment_text=new_comment,
+            message=session["message"],
+            message_type=session["message_type"],
         )
 
     recipes.update_comment(

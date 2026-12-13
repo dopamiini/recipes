@@ -55,15 +55,24 @@
     <p id="message" class="{{ message_type }}">{{ message }}</p>
   {% endif %}
   <h2>Recipes</h2>
-  {% if recipes %}
-    <ul>
-      {% for recipe in recipes %}
-        <li>
-          <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a>
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p>No recipes found.</p>
-  {% endif %}
+    {% if recipes %}
+      <ul>
+        {% for recipe in recipes %}
+          <li><a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">{{ recipe.title }}</a></li>
+        {% endfor %}
+      </ul>
+      {% if page_count > 1 %}
+        <p class="pagination">
+          {% if page > 1 %}
+            <a href="{{ url_for('index', page=page-1, **request.args.to_dict(flat=False)) }}">&lt;&lt;</a>
+          {% endif %}
+          Page {{ page }}/{{ page_count }}
+          {% if page < page_count %}
+            <a href="{{ url_for('index', page=page+1, **request.args.to_dict(flat=False)) }}">&gt;&gt;</a>
+          {% endif %}
+        </p>
+      {% endif %}
+    {% else %}
+      <p>No recipes found.</p>
+    {% endif %}
 {% endblock %}

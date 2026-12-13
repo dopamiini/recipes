@@ -3,6 +3,9 @@
 {% block content %}
   <div class="edit-comment-container">
     <div class="edit-comment-header">
+      {% if message %}
+        <p id="message" class="{{ message_type }}">{{ message }}</p>
+      {% endif %}
       <h2>Edit comment</h2>
       <p>Make changes to your comment below.</p>
     </div>
@@ -12,12 +15,11 @@
                 name="comment"
                 required
                 rows="4"
-                maxlength="200">{{ comment_text if comment_text is defined else comment.comment }}</textarea>
+                maxlength="200" title="Maximum 200 characters">{{ comment_text if comment_text is defined else comment.comment }}</textarea>
       <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
       <div class="edit-comment-actions">
         <button type="submit" class="update-comment-button">Update comment</button>
-        <a href="{{ url_for('show_recipe', recipe_id=comment.recipe_id) }}"
-           class="cancel-comment-link">Cancel</a>
+        <button type="submit" name="back" value="Cancel" class="cancel-button">Cancel</button>
       </div>
     </form>
   </div>
