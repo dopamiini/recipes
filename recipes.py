@@ -98,9 +98,9 @@ def find_recipes_paginated(query, page, page_size):
               COALESCE(rs.rating_count, 0) AS rating_count,
               COALESCE(rs.avg_rating, 0) AS avg_rating
               FROM recipes AS r
-              JOIN users AS u ON u.id = r.user_id""" 
-              + RATING_JOIN 
-              + """WHERE r.title LIKE ? OR r.description LIKE ? 
+              JOIN users AS u ON u.id = r.user_id"""
+              + RATING_JOIN
+              + """WHERE r.title LIKE ? OR r.description LIKE ?
               ORDER BY r.id DESC LIMIT ? OFFSET ?"""
     )
 
@@ -135,15 +135,15 @@ def find_recipes_by_categories_paginated(
               COALESCE(rs.rating_count, 0) AS rating_count,
               COALESCE(rs.avg_rating, 0) AS avg_rating
               FROM recipes AS r
-              JOIN users AS u ON u.id = r.user_id""" 
-              + RATING_JOIN 
+              JOIN users AS u ON u.id = r.user_id"""
+              + RATING_JOIN
               + """
               WHERE r.id IN (
                   SELECT rc.recipe_id
                   FROM recipe_categories AS rc
                   JOIN categories AS c ON c.id = rc.category_id
-                  WHERE """ 
-              + " OR ".join(conditions) 
+                  WHERE """
+              + " OR ".join(conditions)
               + """
                   GROUP BY rc.recipe_id
                   HAVING COUNT(DISTINCT c.id) = ?

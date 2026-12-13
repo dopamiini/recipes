@@ -223,7 +223,6 @@ def index(page=1):
             url_for("index", page=page_count, **pagination_args)
         )
 
-
     return render_template(
         "index.html",
         message=message,
@@ -301,7 +300,7 @@ def show_comments(recipe_id, page=1):
         return redirect(
             url_for("show_comments", recipe_id=recipe_id, page=page_count)
         )
-    
+
     comments = recipes.get_comments(recipe_id, page, page_size)
 
     return render_template(
