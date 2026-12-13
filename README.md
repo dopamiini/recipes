@@ -54,25 +54,26 @@ flask run
 The application will be available at `http://127.0.0.1:5000`.
 
 ## Basic Functionality
-These are the minimum requirements to be implemented for functionality as listed in the course page.
+These requirements are implemented and functional.
 
-- All users can view all recipes added to the application. ✔️
-- All users can search for recipes using keywords. ✔️
-- All users can filter recipes by category. ✔️
-- Users can register an account and then login using that account. ✔️
+- All users can view all recipes added to the application.
+- All users can search for recipes using keywords.
+- All users can filter recipes by category.
+- Users can register an account and then login using that account.
 - In the application, registered users can share their food recipes.
-  - A registered user can add, edit and remove their own recipes. All recipe text fields are mandatory. ✔️
-  - Each recipe includes a list of required ingredients and preparation instructions. ✔️
+  - A registered user can add, edit and remove their own recipes. All recipe text fields are mandatory.
+  - Each recipe includes a list of required ingredients and preparation instructions.
   - Registered users can optionally also add a picture to a recipe (png file format).
 - The app has a user page that shows information about the user and their added recipes.
-  - It shows the number of recipes the user has added. ✔️
-  - It lists all the recipes the user has added. ✔️
+  - It shows the number of recipes the user has added.
+  - It lists all the recipes the user has added.
 - The user can assign one or more categories to a recipe. Categories are divided into the following types:
-  - **Type**: Breakfast, Lunch, Dinner, Snack, Dessert ✔️
-  - **Diet**: None, Keto, Dairy-free, Paleo, Vegan ✔️
+  - **Type**: Breakfast, Lunch, Dinner, Snack, Dessert
+  - **Diet**: None, Keto, Dairy-free, Paleo, Vegan
 - Registered users can comment and rate other recipes.
-  - Recipes show user comments. Each user can add multiple comments to each recipe. ✔️
-  - Recipes show the average rating score. Each user can only rate a single recipe once. ✔️
+  - Recipes show user comments. Each user can add multiple comments to each recipe.
+  - Recipes show the average rating score. Each user can only rate a single recipe once.
+- The app has pagination and indexes.
 
 ## Data Entities
 The primary entity is a **recipe**, and the secondary entities are **comments** and **ratings** associated with a recipe.
@@ -85,6 +86,35 @@ These are additional features that will be added.
 ## Testing
 
 Testing documentation and test cases can be found in the file [testing.md](documents/testing.md).
+
+## Database Index and Performance Testing
+
+### 1. Generate Test Data
+
+Run:
+
+```bash
+python generate_test_data.py
+```
+Creates a dummy test database `feastly_test.db` with sample users, recipes, comments, ratings and categories.
+
+### 2. Test Database Indexes
+
+Run:
+
+```bash
+python -m unittest discover -s tests -v
+```
+Test to see the five indexes exist and are used by the tested queries.
+
+### 3. Benchmark Index Performance
+
+Run:
+
+```bash
+python benchmark_indexes.py
+```
+This displays a comparison of query execution times with and without the additional indexes.
 
 ## Performance Comparison
 
@@ -101,14 +131,4 @@ Testing documentation and test cases can be found in the file [testing.md](docum
 Pylint report will be added later. You can currently verify the pylint status of the code via the banner at the top of this page.
 
 ## Comments
-The project currently covers Parts 1–17 of the video lectures. All requirements for the fourth interim submission should be implemented.
-- Recent updates: 
-  - The recent corrections suggested in the feedback should be addressed. ✔️
-  - Major overhaul of the stylesheet. ✔️
-  - Refactored html to use jinja template inheritance. ✔️
-- TODO for next interim submission:
-  - Add recipe picture functionality.
-  - Add pagination, now that the html base tempalate was added. 
-  - Refactor code to use flash() for messages.
-  - Still need to decide on the html page styling and overall visual layout.
-  - Look into and possibly expand CI checks with (pytest, coverage, bandit, pip-audit, html-validate, nu html checker).
+- Look into and possibly expand CI checks with (pytest, coverage, bandit, pip-audit, html-validate, nu html checker).
