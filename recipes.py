@@ -173,7 +173,7 @@ def count_recipes_by_categories(selected_categories, query=""):
         params.extend([category_type, value])
 
     sql = """
-        SELECT COUNT(*)
+        SELECT COUNT(matching_recipes.id)
         FROM (
             SELECT recipes.id
             FROM recipes
@@ -279,7 +279,7 @@ def remove_recipe(recipe_id):
 def get_rating(recipe_id):
     """Calculates avg. rating and total ratings for recipe, then rendered on show_recipe.html."""
     sql = """
-        SELECT AVG(rating), COUNT(*)
+        SELECT AVG(rating), COUNT(id)
         FROM ratings
         WHERE recipe_id = ?"""
     result = db.query(sql, (recipe_id,))[0]
